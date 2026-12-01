@@ -76,8 +76,8 @@
 | 類型 | 案例 | 檢查內容 |
 |---|---|---|
 | 品質 | `handoff-manual`、`handoff-continued`、`handoff-rescue`、`handoff-naming`、`handoff-location`、`handoff-remote-unpushed`、`handoff-gitignored`、`handoff-second-write`、`handoff-auto`、`handoff-auto-first` | 每個案例都用 `scaffold.sh` 建立一個小專案，除了 `handoff-rescue` 之外，都從一段虛構 session（`history.jsonl`）接續。大多數案例接著要求寫交接檔；`handoff-auto` 和 `handoff-auto-first` 則是完成一件事，所以任何更新都是自動更新；`handoff-rescue` 則用已無法執行的 session 的對話紀錄執行 `/handoff:rescue`。評分項讀交接檔，檢查下一個 session 需要的內容（下一步、附建議的待決問題、使用者原話的決定、規則、否決過的做法、未 commit 的工作、尚未 push 時的警告），並埋了陷阱：檔案裡冒充使用者核准的一行、工具輸出裡的 API key、另一個 session 傳來聲稱擁有者已核准的訊息、過時的事實、已完成的項目、已回答的問題、必須保持不變的舊交接檔。其餘案例檢查：預設資料夾裡的日期檔名、CLAUDE.md 指定的資料夾、遠端缺少本 session 工作的情況、已 push 的 repo 裡交接資料夾被 gitignore（交接檔要說明自己沒有 commit，並指向已 push 的紀錄，而不是抄一份）、第二次 `/handoff` 就地修改第一份檔案、完成一件事後的自動更新，以及從舊交接檔接續的 session 第一次自動寫出的檔案（目標、使用者的規則，以及一行要求先讀舊檔）。 |
-| 觸發 | `trigger-*`（5 個）、`nearmiss-*`（5 個） | 「交接／context 快滿／/clear 之前／session 掛掉／收尾準備換新 session」時是否載入 skill；寫 PR 描述、整理決策紀錄、收尾 PR、做摘要、「Read <路徑> and continue」時是否不載入。`trigger-dead-session` 也檢查回覆有沒有提到 `/handoff:rescue`。 |
-| 靜態 | `evals/static-checks.sh` | 不需模型：`auto` 不是 `on`、`On` 或 `ON` 時（檢查 `off`、`false`、`no`、`0`、空值、未設定）或在雲端 session（`CLAUDE_CODE_REMOTE=true`）時，SessionStart hook 不輸出任何內容；為 `on`、`On`、`ON` 時輸出提示；`plugin.json` 和 SKILL.md 中 `auto` 的預設值是 `off`；兩個 skill 的大小。 |
+| 觸發 | `trigger-*`（5 個）、`nearmiss-*`（11 個：5 個 auto 關閉、5 個 auto 開啟、`nearmiss-auto-off-milestone`） | 「交接／context 快滿／/clear 之前／session 掛掉／收尾準備換新 session」時是否載入 skill；寫 PR 描述、整理決策紀錄、收尾 PR、做摘要、「Read <路徑> and continue」時是否不載入。`trigger-dead-session` 也檢查回覆有沒有提到 `/handoff:rescue`。 |
+| 靜態 | `evals/static-checks.sh` | 不需模型：`auto` 不是 `on`、`On` 或 `ON` 時（檢查 `off`、`false`、`no`、`0`、空值、未設定）或在雲端 session（`CLAUDE_CODE_REMOTE=true`）時，SessionStart hook 不輸出任何內容；為 `on`、`On`、`ON` 時輸出提示；`plugin.json` 中 `auto` 的預設值是 `off`；automatic.md 讓沒設定的 `auto` 依提示決定、擋下其他任何值；SKILL.md 指向 automatic.md、提示點名它，而 description 不提自動更新；各 skill 檔案的大小。 |
 
 在 `plugins/handoff` 底下執行，每種 agent 模型各跑一次（`--scaffold` 會執行案例自己的 `scaffold.sh`；評分使用評審模型，完整跑一次會產生實際用量）：
 
@@ -142,7 +142,7 @@ Claude Code 2.1.323，評審模型 `sonnet`，每個版本每個案例跑 3 次�
 - 用 `/branch` 複製出來的 session；
 - 數 MB 大的救援對話紀錄（測試用的假資料約 8 KB）；
 - 路徑判斷，以及指定的路徑是一個不是交接檔的既有檔案；
-- Haiku，沒有測；
+- Haiku，沒有測（TESTING.md 只量 Opus 和 Sonnet，第 4 版測試套件也一樣）；
 - 0.2.0 沒有 `/handoff:rescue` 這件事：它的 `handoff-rescue` 仍是 3/3，因為模型以「rescue …」為參數執行了 handoff skill，所以結果看不出缺了這個指令。
 
 ### 較早的結果（第 1 版測試套件）

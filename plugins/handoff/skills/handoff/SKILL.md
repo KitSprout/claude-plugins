@@ -64,4 +64,4 @@ A manual run ends with: a line saying so if the file is not committed and pushed
 
 ## Automatic updates
 
-For an automatic update (the handoff plugin's session-start note says automatic updates are on), first read `${CLAUDE_PLUGIN_ROOT}/skills/handoff/automatic.md` and follow it. Until you have read it, write nothing; if you cannot read it, make no automatic update.
+For an automatic update (the handoff plugin's session-start note says automatic updates are on), first read `${CLAUDE_PLUGIN_ROOT}/skills/handoff/automatic.md` (again if its text is no longer in this conversation, as after compaction) and follow it. Until you have read it, write nothing; if you cannot read it, make no automatic update.

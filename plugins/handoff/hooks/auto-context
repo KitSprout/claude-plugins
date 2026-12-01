@@ -20,6 +20,6 @@ esac
 [ "${CLAUDE_CODE_REMOTE-}" = true ] && exit 0
 
 cat <<'EOF'
-handoff: automatic handoff updates are on for this session. At each milestone (a finished task the user asked for, a decision of theirs), once the user has typed at least two messages in this conversation, Claude loads the handoff skill (`handoff:handoff`) before its final reply and updates this session's handoff silently, following the skill's automatic.md; when this session has no handoff yet, that update creates it. This does not apply in subagents.
+handoff: automatic handoff updates are on for this session; the user turned them on with the handoff plugin's `auto` setting. At each milestone (a finished task the user asked for, a decision of theirs), once the user has typed at least two messages in this conversation, Claude loads the handoff skill (`handoff:handoff`) before its final reply and updates this session's handoff without mentioning it in the reply, following the skill's automatic.md; when this session has no handoff yet, that update creates it. This does not apply in subagents.
 EOF
 exit 0
