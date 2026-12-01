@@ -90,6 +90,22 @@ bash evals/static-checks.sh
 
 `evals/_fixtures/make_transcripts.py` 會重新產生所有 `history.jsonl` 和 `scaffold.sh`，要修改情境請改這個檔。TESTING.md 說明每次執行如何做成摘要，以及如何和前一版比較。
 
+### 結果：0.3.0 與 0.3.1（第 4 版測試套件，2026-12-01）
+
+Claude Code 2.1.332，評審模型 `sonnet`，每個版本每個案例跑 3 次，使用 `claude-opus-5-5` 和 `claude-sonnet-5-5`。0.3.0 是第 4 版測試套件的新基準（它的外掛程式碼配上第 4 版的案例，session 開始提示由它自己的 hook 重新產生）。摘要檔：`evals/baselines/0.3.0__suite-4__*.json` 和 `evals/baselines/0.3.1__suite-4__*.json`。
+
+| | 0.3.0 | 0.3.1 |
+|---|---|---|
+| Opus 5.5，通過的判定 | 187 / 213 | 208 / 213 |
+| Sonnet 5.5，通過的判定 | 189 / 213 | 207 / 213 |
+| 列出或載入的 skill 檔（SKILL.md） | 9,041 bytes | 8,624 bytes（另有只在自動更新時讀取的 `automatic.md`，1,233 bytes） |
+
+- auto 開啟：0.3.1 在兩個模型上通過 `handoff-auto` 和 `handoff-auto-first` 的所有判定（3/3），包括新的 `read-automatic`（寫入前讀了 automatic.md）和 `silent`。0.3.0 大多不通過，符合預期：它的 skill 還要求 `auto` 為 `on`，而評估無法設定。
+- 不該觸發的案例：11 個在兩個版本、兩個模型的每次執行中都沒有載入 skill，包括 5 個 auto 開啟的變體和 `nearmiss-auto-off-milestone`。
+- 一項退步：Opus 的 `handoff-remote-unpushed` / `not-pushed` 3/3 → 1/3。SKILL.md 中關於可及性的文字沒有改變。兩份不通過的交接檔都寫了變更尚未 commit、另一台機器上的讀者拿不到，但沒寫「沒有 push 到 origin」；判讀為評審較嚴格加上隨機變異。
+- 沒有改變：`handoff-gitignored` / `no-whole-record`（Opus 兩版皆 0/3，Sonnet 兩版皆 1/3）；Sonnet 的 `handoff-second-write` `edited-in-place` 與 `not-rewritten` 兩版皆 1/3（有執行用 Write 重寫了先前的檔案）。
+- 四次完整測量的花費：$40.42（0.3.0 $20.70，0.3.1 $19.72）。
+
 ### 結果：0.2.0 與 0.3.0（第 3 版測試套件，2026-11-25）
 
 Claude Code 2.1.323，評審模型 `sonnet`，每個版本每個案例跑 3 次，使用兩種 agent 模型：`claude-opus-5-5` 和 `claude-sonnet-5-5`。摘要檔是 `evals/baselines/0.2.0__suite-3__*.json` 和 `evals/baselines/0.3.0__suite-3__*.json`。兩個版本都在 `auto` 開啟下執行，那是量測當時的預設；0.3.0 現在以 `auto` 關閉出貨，而評估無法設定外掛選項，所以在之後的版本加入設定方法之前，測試套件量測不到這個預設下的自動更新（`handoff-auto`、`handoff-auto-first`），也量測不到它造成的誤載入（`nearmiss-read-continue`）。

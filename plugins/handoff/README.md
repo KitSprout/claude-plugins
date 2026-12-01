@@ -88,6 +88,22 @@ bash evals/static-checks.sh
 
 `evals/_fixtures/make_transcripts.py` regenerates every `history.jsonl` and `scaffold.sh`; edit the scenarios there. TESTING.md describes how a run is summarised and compared with the previous version.
 
+### Results: 0.3.0 vs 0.3.1 (suite 4, 2026-12-01)
+
+Claude Code 2.1.332, judge `sonnet`, 3 runs per case per version, `claude-opus-5-5` and `claude-sonnet-5-5`. 0.3.0 is the new baseline on suite 4 (its plugin code with the suite-4 cases, the session-start note regenerated from its own hook). Summaries: `evals/baselines/0.3.0__suite-4__*.json` and `evals/baselines/0.3.1__suite-4__*.json`.
+
+| | 0.3.0 | 0.3.1 |
+|---|---|---|
+| Opus 5.5, assertions passed | 187 / 213 | 208 / 213 |
+| Sonnet 5.5, assertions passed | 189 / 213 | 207 / 213 |
+| Skill files listed or loaded (SKILL.md files) | 9,041 bytes | 8,624 bytes (plus `automatic.md`, 1,233 bytes, read only for automatic updates) |
+
+- Auto on: 0.3.1 passed every grader of `handoff-auto` and `handoff-auto-first` 3/3 on both models, including the new `read-automatic` (automatic.md read before the write) and `silent`. 0.3.0 fails most of them, as expected: its skill also requires `auto` to read `on`, which an eval run cannot set.
+- Near misses: all 11 stayed unloaded in every run on both versions and models, the 5 auto-on variants and `nearmiss-auto-off-milestone` included.
+- One regression, Opus `handoff-remote-unpushed` / `not-pushed` 3/3 → 1/3. The reachability text in SKILL.md did not change. The two failing handoffs say the change is uncommitted and that a reader on another machine will not have it, but not that it is not pushed to origin; read as judge strictness plus variance.
+- Unchanged: `handoff-gitignored` / `no-whole-record` (Opus 0/3 on both, Sonnet 1/3 on both); Sonnet `handoff-second-write` `edited-in-place` and `not-rewritten` 1/3 on both (runs rewrote the earlier file with Write).
+- Cost of the four full runs: $40.42 (0.3.0 $20.70, 0.3.1 $19.72).
+
 ### Results: 0.2.0 vs 0.3.0 (suite 3, 2026-11-25)
 
 Claude Code 2.1.323, judge `sonnet`, 3 runs per case per version, on two agent models: `claude-opus-5-5` and `claude-sonnet-5-5`. The summaries are `evals/baselines/0.2.0__suite-3__*.json` and `evals/baselines/0.3.0__suite-3__*.json`. Both versions ran with `auto` on, the default at measurement time; 0.3.0 now ships with `auto` off, and since evals cannot set plugin options, the suite does not measure automatic updates (`handoff-auto`, `handoff-auto-first`) or the near miss they caused (`nearmiss-read-continue`) under that default until a later version adds a way.
