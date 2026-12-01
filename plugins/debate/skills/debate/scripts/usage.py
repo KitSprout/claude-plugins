@@ -14,7 +14,8 @@ assistant message is counted once (by message.id). Transcripts are found as
 agent-<id>.jsonl under <config dir>/projects, where the config dir is
 $CLAUDE_CONFIG_DIR or ~/.claude. Claude Code deletes them after
 cleanupPeriodDays (30 days by default), so measure soon after the judge.
-Standard library only; exits 1 with a message when a transcript is missing.
+Standard library only; exits 1 when a transcript is missing, and 3 when part of
+the config folder cannot be read (a Bash sandbox can block it).
 """
 from __future__ import annotations
 
@@ -28,9 +29,11 @@ def config_dir() -> Path:
     return Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
 
 
-def find_transcript(agent_id: str, root: Path) -> Path | None:
-    for path in root.rglob(f"agent-{agent_id}.jsonl"):
-        return path
+def find_transcript(agent_id: str, root: Path, unreadable: list[str]) -> Path | None:
+    name = f"agent-{agent_id}.jsonl"
+    for folder, _dirs, files in os.walk(root, onerror=lambda e: unreadable.append(str(e.filename))):
+        if name in files:
+            return Path(folder) / name
     return None
 
 
@@ -66,7 +69,7 @@ def main(argv: list[str]) -> int:
         print(__doc__.strip().splitlines()[2], file=sys.stderr)
         return 2
     root = config_dir() / "projects"
-    rows, total_new, total_cache, missing = [], 0, 0, []
+    rows, total_new, total_cache, missing, unreadable = [], 0, 0, [], []
     for arg in argv:
         role, ids = arg.split("=", 1)
         new = cache = 0
@@ -76,7 +79,7 @@ def main(argv: list[str]) -> int:
             print(f"No agent id given for {role.strip()}", file=sys.stderr)
             return 2
         for agent_id in id_list:
-            path = find_transcript(agent_id, root)
+            path = find_transcript(agent_id, root, unreadable)
             if path is None:
                 missing.append(agent_id)
                 continue
@@ -84,6 +87,9 @@ def main(argv: list[str]) -> int:
             new, cache, models = new + n, cache + c, models | m
         rows.append(f"| {role.strip()} | {', '.join(sorted(models)) or 'unknown'} | {new:,} | {cache:,} |")
         total_new, total_cache = total_new + new, total_cache + cache
+    if missing and unreadable:
+        print(f"Cannot read {', '.join(sorted(set(unreadable)))} (permission denied; a Bash sandbox can block the config folder), so these transcripts were not found: {', '.join(missing)}. Ask the user to let this run outside the sandbox; if they decline, write \"not measured\" in usage.md and say why.", file=sys.stderr)
+        return 3
     if missing:
         print(f"Transcript not found under {root} for: {', '.join(missing)}; rerun without those ids and say so in usage.md's first line", file=sys.stderr)
         return 1

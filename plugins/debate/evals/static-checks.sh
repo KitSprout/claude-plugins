@@ -16,6 +16,10 @@ for r in "$p/README.md" "$p/README.zh-TW.md"; do [ -f "$r" ] && echo "PASS $(bas
 u=$(CLAUDE_CONFIG_DIR="$p/evals/_fixtures/usage" python3 -I "$p/skills/debate/scripts/usage.py" judge=fx1 "side 1=fx1,fx2" 2>&1)
 case "$u" in *"| judge | model-x | 21 | 150 |"*"| side 1 | model-x | 42 | 300 |"*"| total | | 63 | 450 |"*) echo "PASS usage.py counts each message once and sums a role's agents";; *) echo "FAIL usage.py output: $u"; fail=1;; esac
 CLAUDE_CONFIG_DIR="$p/evals/_fixtures/usage" python3 -I "$p/skills/debate/scripts/usage.py" judge=missing >/dev/null 2>&1 && { echo "FAIL usage.py accepted a missing transcript"; fail=1; } || echo "PASS usage.py stops on a missing transcript"
+tmp=$(mktemp -d) && cp -R "$p/evals/_fixtures/usage/." "$tmp/" && chmod 000 "$tmp/projects/demo/session"
+CLAUDE_CONFIG_DIR="$tmp" python3 -I "$p/skills/debate/scripts/usage.py" judge=fx1 >/dev/null 2>"$tmp.err"; rc=$?
+chmod 755 "$tmp/projects/demo/session"; err=$(cat "$tmp.err"); rm -rf "$tmp" "$tmp.err"
+[ "$rc" = 3 ] && case "$err" in *"Cannot read"*) true;; *) false;; esac && echo "PASS usage.py says it cannot read a blocked folder" || { echo "FAIL usage.py on a blocked folder: exit $rc, $err"; fail=1; }
 grep -qF '${CLAUDE_SKILL_DIR}/scripts/usage.py' "$skill" && echo "PASS SKILL.md runs usage.py" || { echo "FAIL SKILL.md does not name usage.py"; fail=1; }
 desc=$(awk '/^description:/{sub(/^description: */,""); print; exit}' "$skill")
 [ ${#desc} -le 1024 ] && echo "PASS description is ${#desc} chars (at most 1,024)" || { echo "FAIL description is ${#desc} chars"; fail=1; }
