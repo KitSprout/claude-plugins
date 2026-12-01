@@ -49,6 +49,7 @@
 
 - `skills/debate/SKILL.md`：執行流程。
 - `skills/debate/references/brief-template.md`：每位 agent 讀的任務說明，含報告格式。
+- `skills/debate/references/settings.md`：每個設定的代價與效果，以及模型被拒時怎麼辦。
 - `skills/debate/references/usage.md`：如何量測時間和 token、過去的執行紀錄、比較。
 - `skills/debate/references/sources.md`：規則背後的研究，供維護 skill 時參考。
 

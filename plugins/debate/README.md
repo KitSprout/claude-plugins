@@ -47,6 +47,7 @@ Only the first word after the command can be a preset; effort values appear only
 
 - `skills/debate/SKILL.md`: the procedure.
 - `skills/debate/references/brief-template.md`: the brief every agent reads, with the report form.
+- `skills/debate/references/settings.md`: what each setting costs and buys, and what to do when a model is refused.
 - `skills/debate/references/usage.md`: how to measure time and tokens, past runs, comparisons.
 - `skills/debate/references/sources.md`: the research behind the rules, for maintaining the skill.
 

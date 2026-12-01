@@ -10,6 +10,15 @@ A debate finds what the author of a design missed and settles disputed points wi
 
 The user starts a debate by typing the command or by asking for one in words; either is the yes. When only a rule or another skill calls for a debate, propose it with its preset, minutes and tokens, and wait.
 
+Track these steps and finish each before the next (a todo list where the platform has one):
+1. Read the request and send the start line (section 1).
+2. Write the brief from the template, the judge's section included (section 4).
+3. Round one, saving each agent's id and the launch time (section 5).
+4. Round two by resuming the same agents, when `rounds=2` (section 5).
+5. The judge (sections 5 and 6).
+6. Check the judge's citations, record unresolved objections, report (section 7).
+7. Measure and write `usage.md` (section 8).
+
 ## 1. Read the request
 
 - Read the words typed after the command this way:
@@ -46,27 +55,12 @@ When the user wants a plan as the outcome, the brief says so and the judge write
 
 ### Settings
 
-Any setting can be changed after the preset, for example `/debate:debate medium rounds=1 <subject>`, `high sides=2`, `low debaters=sonnet`. Effort values appear only after `=`; a bare `low`, `medium`, `high` or `max` is the preset only as the first word.
-
-| Setting | Choices | Time | Usage | Result |
-|---|---|---|---|---|
-| `sides` | 2, 3, 4 | little change (sides run in parallel) | about one more debater's share per side, plus more reading for round two and the judge (inferred) | one more independent view, the main source of a debate's gain |
-| `rounds` | 1, 2 | round 2 takes about as long again (inferred) | nearly as much again with fresh agents, less when the same agents are resumed | round 2: each side checks the others' findings at the source |
-| `debaters` | `opus`, `sonnet`, `fable`, `mixed` (sides alternate `opus`, `sonnet`, ...) | `sonnet` is faster | `sonnet` costs less | `sonnet` was less precise in one comparison; `mixed` not measured |
-| `debater-effort` | unset (default), low, medium, high, xhigh | higher is slower | higher thinks more | not measured |
-| `judge` | `opus`, `fable` | `fable` is slower | `fable` costs more per agent | a model other than the debaters' may side less with them (inferred: shown for judges from other model families, not for two models of one vendor) |
-| `judge-effort` | high (default), xhigh, max | higher is slower | higher thinks more | not measured |
+Any setting can be changed after the preset, for example `/debate:debate medium rounds=1 <subject>`, `high sides=2`, `low debaters=sonnet`. Effort values appear only after `=`; a bare `low`, `medium`, `high` or `max` is the preset only as the first word. Settings: `sides` (2, 3, 4), `rounds` (1, 2), `debaters` (`opus`, `sonnet`, `fable`, `mixed`), `debater-effort` (unset, low, medium, high, xhigh), `judge` (`opus`, `fable`), `judge-effort` (high, xhigh, max). When the user changes one, read `references/settings.md` for what it costs and buys.
 
 - `sides` is a maximum. When the question has more options, name in the start line which options get an advocate.
 - Pass `model` on every agent call, as an alias (`opus`, `sonnet`, `fable`): without it a subagent normally runs on the session's model. This keeps the debaters off the top tier when the session itself runs on it.
-- Set the judge's effort with the agent call's `effort` parameter; leave debater effort unset unless the user sets it. Neither effect is measured (`references/usage.md`).
-- A preset adopts `sonnet` only when comparisons show it helps time, usage and results together; one blind comparison so far (`references/usage.md`) did not. When the user picks `sonnet` or `mixed`, say so in the start line.
-
-### When a model is refused or fails
-
-- The judge's `fable` call is refused, errors, or fails partway: rerun it once with the same inputs on `opus` at effort xhigh (high if xhigh is refused); if `opus` is refused too, stop and ask. Say so in the result. Check the allowance beforehand only where the platform shows it.
-- A `fable` debater the user set is refused: rerun it on `opus` and say so.
-- `opus` is refused for the debaters: if the session is not on the top tier, omit `model` and say so; if it is, stop and ask.
+- Set the judge's effort with the agent call's `effort` parameter; leave debater effort unset unless the user sets it.
+- When a model call is refused or fails, follow `references/settings.md`.
 
 ## 4. The brief
 

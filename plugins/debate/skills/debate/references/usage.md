@@ -10,7 +10,7 @@ jq -rs '[.[] | select(.type=="assistant" and .message.usage != null)] | unique_b
                            (map(.cache_read_input_tokens//0)|add) ] | @tsv' agent-<id>.jsonl
 ```
 
-The first number is new tokens, the second cache reads. `message.model` in the same records shows which model actually ran. Note the time of the first launch (`date`); minutes run from it to the judge's report file.
+Without `jq`, do the same in `python3`: read each line as JSON, keep the assistant records that carry `message.usage`, one per `message.id`, and add up the same fields. The first number is new tokens, the second cache reads. `message.model` in the same records shows which model actually ran. Note the time of the first launch (`date`); minutes run from it to the judge's report file.
 
 Find each file by its agent id (`find <config dir>/projects -name 'agent-<id>.jsonl'`) rather than building the path. Measure soon after the judge finishes: Claude Code deletes subagent transcripts after `cleanupPeriodDays`, 30 days by default.
 
