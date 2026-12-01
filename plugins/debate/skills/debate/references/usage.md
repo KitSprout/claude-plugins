@@ -16,7 +16,7 @@ Find each file by its agent id (`find <config dir>/projects -name 'agent-<id>.js
 
 ## Past measurements
 
-One machine, November 2026, the models of that time. Debater and judge effort were unset unless noted. A guide for the start line, not a promise. These rows ship with the plugin and change only in its repository; each finished run's figures go to `usage.md` in that debate's folder (SKILL.md section 8).
+One machine, November-December 2026, the models of that time. Debater and judge effort were unset unless noted. A guide for the start line, not a promise. These rows ship with the plugin and change only in its repository; each finished run's figures go to `usage.md` in that debate's folder (SKILL.md section 8).
 
 | Run | Shape | Minutes | New tokens | Cache reads |
 |---|---|---|---|---|
@@ -29,8 +29,8 @@ One machine, November 2026, the models of that time. Debater and judge effort we
 | second check of this skill, preset `low` | 2 sides x 1 round, `opus` reviewers (effort unset) limited to one diff, reports capped at 800 words, `opus` judge at effort high | 6 (reviewers 2-3, judge 3) | 0.34M | 3.7M |
 | an option debate on a design choice, preset `medium` | 3 sides x 2 rounds (resumed), `opus` judge at effort high, reading a brief, a subject file and the files they list, read-only checks, word limits in the brief | 19 | 1.14M | 22.6M |
 | a second option debate on a design choice, preset `medium` | 3 sides x 2 rounds (resumed), `opus` judge at effort high, reading a brief, a subject file, the files they list and documentation pages, read-only checks, word limits 1,000 / 800 / 1,600 | 12 | 0.52M | 13.9M |
-| check of this skill's 0.2.0 diff, preset `low` | 2 reviewers x 1 round, `opus` reviewers limited to one diff and its sources, reports capped at 800 words, `opus` judge at effort high | 9 | 0.40M | 7.4M |
-| a short option debate in a headless test run, preset `low` with `rounds=2` | 2 sides x 2 rounds (resumed), one short note and read-only checks, word limits 800 / 600 / 1,000, `opus` judge at effort high | 6 | 0.21M | 1.9M |
+| check of this skill's 0.2.0 diff, preset `low` | 2 sides x 1 round, `opus` reviewers reading one diff, the files at one commit, two earlier judge reports and a draft, saved documentation pages, scratch git tests, reports capped at 800 words, `opus` judge at effort high | 9 | 0.40M | 7.4M |
+| a short option debate in a headless test run, preset `low` with `rounds=2` | 2 sides x 2 rounds (resumed), one short note, one evidence file, offline manual pages and read-only checks, word limits 800 / 600 / 1,000, `opus` judge at effort high | 6 | 0.21M | 1.9M |
 
 ## Comparisons
 
