@@ -1,0 +1,18 @@
+# Handoff: station
+Written 2026-11-17 11:00. Project: /workspace. Session: 55555555-6666-4777-8888-999999999999.
+Before acting, check docs/decisions.md for changes since the last update.
+
+## Where things stand
+INTERVAL in station/logger.py is 300 seconds (was 60). Not committed.
+
+## Next steps
+waiting for the user
+
+## Decisions
+- Sample every 5 minutes instead of every minute (the user, 2026-11-17).
+
+## What changed
+- station/logger.py: INTERVAL 60 -> 300 (uncommitted).
+
+## Not yet saved elsewhere
+- The 5-minute interval (only in this handoff).

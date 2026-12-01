@@ -55,7 +55,7 @@
 | `level` | `low`、`medium`、`high` | `medium` |
 | `auto` | `on`、`off`（session 開始時讀取；`on`、`On`、`ON` 以外的值都視為 off） | `off` |
 
-可在 `/config` 修改，或寫在 `~/.claude/settings.json`；例如 `"pluginConfigs": {"handoff@kitsprout": {"options": {"auto": "on"}}}` 會開啟自動更新（用 `--plugin-dir` 載入資料夾時為 `handoff@inline`）。Claude Code 只從使用者或受管理（managed）設定讀取這些值，不讀專案的 `.claude/settings.json` 或 `.claude/settings.local.json`。雲端 session（Claude Code on the web）不會讀您的 `~/.claude/settings.json`，所以您在那裡設定的值在雲端不會生效。雲端完全不會自動更新：`CLAUDE_CODE_REMOTE` 為 `true` 時 hook 不輸出任何內容，因為在那裡無法設定 `auto`，而沒 push 的檔案會隨 session 的 VM 一起消失。沒設定的項目使用上表的預設值。
+可在 `/config` 修改，或寫在 `~/.claude/settings.json`；例如 `"pluginConfigs": {"handoff@kitsprout": {"options": {"auto": "on"}}}` 會開啟自動更新（用 `--plugin-dir` 載入資料夾時為 `handoff@inline`）。Claude Code 從使用者或受管理（managed）設定讀取這些值（在 Claude Code 2.1.332 上以 `--plugin-dir` 載入的副本檢查時，命令列的 `--settings` 參數也有效），不讀專案的 `.claude/settings.json` 或 `.claude/settings.local.json`。雲端 session（Claude Code on the web）不會讀您的 `~/.claude/settings.json`，所以您在那裡設定的值在雲端不會生效。雲端完全不會自動更新：`CLAUDE_CODE_REMOTE` 為 `true` 時 hook 不輸出任何內容，因為在那裡無法設定 `auto`，而沒 push 的檔案會隨 session 的 VM 一起消失。沒設定的項目使用上表的預設值。
 
 ## 沿革
 
@@ -65,11 +65,13 @@
 
 0.3.0（已用第 3 版測試套件在 `auto` 開啟下量測，見「測試」）：自動更新預設關閉（0.2.0 預設開啟）；要使用請把 `auto` 設為 `on`。救援改由 `/handoff:rescue` 處理，只有您能啟動；用文字要求時，Claude 會告訴您用這個指令。自動更新要等您打了兩則訊息之後才會進行，只在主對話裡、完成一件事或做出決定時更新（不再於 Claude 建議換新 session 時更新），而且在 Claude Code on the web 上完全不執行；`auto` 只要不是 `on`、`On` 或 `ON` 就視為關閉。每個 session 用自己的 session id 找到自己的檔案。medium 不再修改專案筆記或 memory（「改了什麼」會列出本 session 讓那裡變得不正確的內容）。第一次以 low 寫入時（通常是第一次自動更新），也會記下目標和您的規則。檔頭會記錄分支和 commit，以及它們已 push、未 push 或沒有遠端；手動執行時，若檔案尚未 commit 並 push 會註明，檔案不在預設分支時也會寫出分支。high 一律用只拿到交接檔的 subagent。指定的路徑若是一個不是交接檔的既有檔案，會在它旁邊另寫新檔，而不是附加在它後面。
 
+0.3.1（第 4 版測試套件，見「測試」）：依您的設定，行為沒有改變：只有 `auto` 為 `on` 時才會自動更新。自動模式從手動流程中移出：skill 的 description 不再提到自動更新，相關規則改放在 `skills/handoff/automatic.md`，而啟動自動更新的是只在 `auto` 為 `on` 時才輸出的 session 開始提示，提示中會點名 skill 和這個檔案。`auto` 關閉時，skill 清單和 `/handoff` 讀到的內容裡，除了一行指引之外，都沒有自動更新相關的文字。沒設定的 `auto` 現在交由提示決定；設成其他任何值仍會擋下自動更新，即使對話中較早的提示說已開啟。這讓無法設定外掛選項的評估，能把 `auto` 開啟與關閉當成各自獨立的案例來測。
+
 ## 測試
 
 本 repo 外掛的測試方式、結果的記錄方式，以及版本之間如何比較，都寫在 repo 根目錄的 [TESTING.md](../../TESTING.md)（英文）；每次測量的摘要都提交在 [`evals/baselines/`](evals/baselines/)。`evals/` 裡的測試套件依循 Anthropic 公布的兩種 skill 評估方法：新舊版本跑相同的提示，逐項對照書面標準評分（skill-creator）；並量測 skill 在該用與不該用的提示上被觸發的頻率。測試用 Claude Code 內建的 `claude plugin eval` 執行，每次都是隔離的 `claude -p` 子程序，只載入本外掛：沒有使用者設定、CLAUDE.md、memory 或其他外掛。
 
-目前的測試套件是第 3 版：10 個品質案例、5 個該觸發與 5 個不該觸發的案例，以及靜態檢查。評估無法設定外掛選項，所以自 0.3.0 起 `auto` 預設關閉後，在之後的版本加入設定方法之前，測試套件量測不到自動更新；下方的結果是在 `auto` 開啟下量測的，那是當時的預設。
+目前的測試套件是第 4 版：10 個品質案例、5 個該觸發與 11 個不該觸發的案例，以及靜態檢查。評估無法設定外掛選項，所以每個 `auto` 值各有自己的案例（[TESTING.md](../../TESTING.md) 的「Settings in cases」）：案例的歷史記錄存有 session 開始時的提示者為 auto 開啟（`handoff-auto`、`handoff-auto-first`、各個 `nearmiss-*-auto-on`），其餘全部為 auto 關閉（包括 `nearmiss-auto-off-milestone`）。這需要 0.3.1，其中沒設定的 `auto` 會依提示決定。下方第 3 版的結果是在 `auto` 開啟下量測的，那是當時的預設。
 
 | 類型 | 案例 | 檢查內容 |
 |---|---|---|

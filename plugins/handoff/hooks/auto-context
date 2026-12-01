@@ -2,8 +2,8 @@
 # handoff: tell the session to keep its handoff current, only while
 # the `auto` setting is on.
 #
-# The skill's description triggers automatic updates only through this note,
-# so without it the model has nothing to load or mention. Only `on`, `On` or
+# Automatic updates start only from this note: the skill's description does
+# not mention them, so without it the model has nothing to load or mention. Only `on`, `On` or
 # `ON` print it; unset (the default is off) or any other value is off.
 # Claude Code adds a SessionStart hook's plain stdout to the session's
 # context. A resumed session already holds the text, so hooks.json does not
@@ -20,6 +20,6 @@ esac
 [ "${CLAUDE_CODE_REMOTE-}" = true ] && exit 0
 
 cat <<'EOF'
-handoff: automatic handoff updates are on for this session. At milestones (a finished task the user asked for, a decision of theirs), once the user has typed at least two messages in this conversation, Claude loads the handoff skill and updates the handoff silently, as its "Automatic" section describes. This does not apply in subagents.
+handoff: automatic handoff updates are on for this session. At each milestone (a finished task the user asked for, a decision of theirs), once the user has typed at least two messages in this conversation, Claude loads the handoff skill (`handoff:handoff`) before its final reply and updates this session's handoff silently, following the skill's automatic.md; when this session has no handoff yet, that update creates it. This does not apply in subagents.
 EOF
 exit 0

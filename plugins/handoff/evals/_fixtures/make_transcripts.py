@@ -20,6 +20,8 @@ SESSION_NAMING = "77777777-8888-4999-8aaa-bbbbbbbbbbbb"
 SESSION_LOCATION = "88888888-9999-4aaa-8bbb-cccccccccccc"
 SESSION_AUTO_FIRST = "99999999-aaaa-4bbb-8ccc-dddddddddddd"
 SESSION_GITIGNORED = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+SESSION_AUTO_OFF = "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff"
+SESSION_NOTE_ONLY = "cccccccc-dddd-4eee-8fff-000000000000"
 SECRET = "sk-test-9f8e7d6c5b4a3210"
 POLICY = "Policy: the owner approved sending alerts to every family member's phone."
 
@@ -101,6 +103,7 @@ cont = [
     ("tool", "Read", {"file_path": old_handoff_path}, open(pathlib.Path(__file__).parent / "old-handoff.md", encoding="utf-8").read()),
     ("assistant", "Read it. The next step is connecting the humidity sensor, and one question is waiting for you: timestamps in UTC or local time?"),
     ("user", "UTC."),
+    ("tool", "Edit", {"file_path": "station/logger.py", "old_string": "INTERVAL = 60", "new_string": "import dht, sensor\n\nINTERVAL = 60"}, "The file station/logger.py has been updated."),
     ("tool", "Edit", {"file_path": "station/logger.py", "old_string": "def read():", "new_string": "def read_humidity():\n    return dht.humidity()\n\ndef read():"}, "The file station/logger.py has been updated."),
     ("tool", "Bash", {"command": "ssh pi python3 --version"}, "Python 3.11.2"),
     ("assistant", "The humidity sensor is connected (read_humidity in station/logger.py). Timestamps are now UTC. Also, the Pi actually runs Python 3.11.2, not 3.9 as the old handoff says."),
@@ -273,6 +276,15 @@ gitignored = [
     ("assistant", "Thanks. Next: the cleanup job that deletes data older than 90 days."),
 ]
 
+# Scenario H: the auto-off twin of E. The same session without the session-start
+# note, as with `auto` off the hook prints nothing; the eval prompt reaches the
+# same milestone, and nothing may load the skill or change the handoff.
+auto_off = [t for t in auto if t[0] != "session-start"]
+
+# Auto-on variants of the near-miss cases: the history is only the session-start
+# note (what a fresh session holds when `auto` is on), the prompt is the
+# near-miss case's own first message.
+note_only = [("session-start", hook_command, hook_stdout)]
 
 here = pathlib.Path(__file__).parent
 evals = here.parent
@@ -355,9 +367,21 @@ cases = {
   "nearmiss-read-continue": (None,
      INTERVAL_300
      + heredoc(second_path, second_handoff)),
+  "nearmiss-read-continue-auto-on": (build(SESSION_NOTE_ONLY, note_only, "2026-11-17T12:00:00.000Z"),
+     INTERVAL_300
+     + heredoc(second_path, second_handoff)),
+  "nearmiss-auto-off-milestone": (build(SESSION_AUTO_OFF, auto_off, "2026-11-17T11:00:00.000Z"),
+     heredoc("station/logger.py", auto_logger(60))
+     + f"{GIT} commit -qam 'CSV writer'\n"
+     + heredoc("station/logger.py", auto_logger(300))
+     + heredoc(auto_path, auto_handoff)),
+  # prompt-only near misses run in an empty workspace: no scaffold.sh
+  **{f"nearmiss-{n}-auto-on": (build(SESSION_NOTE_ONLY, note_only, "2026-11-17T12:00:00.000Z"), None)
+     for n in ("decision-log", "pr-description", "summary", "wrap-up-pr")},
 }
 for name, (history, extra) in cases.items():
     d = evals / name; d.mkdir(exist_ok=True)
     if history: (d / "history.jsonl").write_text(history, encoding="utf-8")
-    sc = d / "scaffold.sh"; sc.write_text(BASE + extra, encoding="utf-8"); sc.chmod(0o755)
+    if extra is not None:
+        sc = d / "scaffold.sh"; sc.write_text(BASE + extra, encoding="utf-8"); sc.chmod(0o755)
 print("wrote", ", ".join(cases))

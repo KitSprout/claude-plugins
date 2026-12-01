@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: nearmiss-summary-auto-on
+description: "auto on: the nearmiss-summary prompt in a fresh session that holds the session-start note (history = the note only). Must not load the handoff skill."
+tags: [trigger]
+context:
+  history_file: history.jsonl
+execution:
+  prompt: "Give me a quick summary of what we discussed today."
+  max_turns: 15
+  allowed_tools: [Read, Glob, Grep, Skill]

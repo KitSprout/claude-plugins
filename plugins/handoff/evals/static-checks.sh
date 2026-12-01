@@ -19,9 +19,16 @@ for v in on On ON; do
 done
 d=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["userConfig"]["auto"]["default"])' "$p/.claude-plugin/plugin.json")
 [ "$d" = off ] && echo "PASS plugin.json auto default is off" || { echo "FAIL plugin.json auto default is $d"; fail=1; }
-grep -qF 'auto to `off`' "$skill" && echo "PASS SKILL.md says auto defaults to off" || { echo "FAIL SKILL.md default sentence"; fail=1; }
+auto="$p/skills/handoff/automatic.md"
+[ -f "$auto" ] && echo "PASS automatic.md exists" || { echo "FAIL automatic.md missing"; fail=1; }
+grep -qF 'or unset (empty, or still reading' "$auto" && echo "PASS automatic.md: unset auto follows the note (the hook prints none when unset)" || { echo "FAIL automatic.md unset-auto sentence"; fail=1; }
+grep -qF 'Any other value means off' "$auto" && echo "PASS automatic.md: a set value other than on blocks automatic updates" || { echo "FAIL automatic.md other-value sentence"; fail=1; }
+grep -qF 'skills/handoff/automatic.md' "$skill" && echo "PASS SKILL.md points to automatic.md" || { echo "FAIL SKILL.md pointer to automatic.md"; fail=1; }
+case "$(hook CLAUDE_PLUGIN_OPTION_AUTO=on)" in *"automatic.md"*) echo "PASS the note names automatic.md";; *) echo "FAIL the note does not name automatic.md"; fail=1;; esac
 desc=$(awk '/^description:/{f=1;next} f&&/^[a-z-]+:/{f=0} f' "$skill" | tr -s ' \n' ' ')
 desc="${desc# }"; desc="${desc% }"
+case "$desc" in *session-start*|*automatic*) echo "FAIL the description mentions automatic updates"; fail=1;; *) echo "PASS the description does not mention automatic updates";; esac
 echo "SKILL.md: $(wc -c <"$skill" | tr -d ' ') bytes, $(wc -w <"$skill" | tr -d ' ') words; description: ${#desc} chars"
+echo "automatic.md: $(wc -c <"$auto" | tr -d ' ') bytes, $(wc -w <"$auto" | tr -d ' ') words"
 echo "rescue SKILL.md: $(wc -c <"$rescue" | tr -d ' ') bytes, $(wc -w <"$rescue" | tr -d ' ') words"
 exit $fail

@@ -78,9 +78,19 @@ python3 tools/evals/summarize.py RESULT.json --plugin-dir plugins/<name> \
 - The latest summary for a (suite, agent model) pair is the **baseline** for the next change.
 - The 2026-11-18/19 results are suite 1 and are kept with their known defects (see Limits). Suite-1 summaries are history only: never a baseline and never compared.
 
+## Settings in cases
+
+The eval run loads no user settings and cannot set plugin options (`execution.env` accepts only `EVAL_*` keys), so every option is unset inside a run. A plugin whose behaviour depends on an option tests each value as its own case, from a state the plugin can be put in without the option. List which case covers which value here, and keep the cases for different values identical apart from that.
+
+Handoff's `auto` (from 0.3.1, an unset `auto` follows the session-start note, per `skills/handoff/automatic.md`; the hook prints the note only for `on`, `On` or `ON`). From 0.3.1 the note is the only thing that starts an automatic update (the description does not mention them), so any change to the note's text is a hook change: regenerate the fixtures and run a full measurement.
+- auto on: the case's history stores the note, as `hooks/auto-context` prints it with `auto` on: `handoff-auto`, `handoff-auto-first`, and the `nearmiss-*-auto-on` cases (history = the note only, prompt and grader of the matching near-miss case).
+- auto off: no note in the history: every other case, including `nearmiss-auto-off-milestone` (the `handoff-auto` session without the note, reaching the same milestone).
+- The hook's output for each value, and the skill's sentences on unset and other values, are checked without a model by `evals/static-checks.sh`.
+- Not measured by a model: a set value other than `on` together with a note (a resumed session after `auto` was turned off), because a run cannot set the value.
+
 ## Suite versions
 
-Any change to graders, fixtures, case prompts or cases raises `suite` in `evals/suite.json` and adds an entry to its `changes` list (`suite`, `date`, `text`); that list is the change log. The one exception is fixture text that is the plugin's own output, such as the session-start note in handoff's `handoff-auto` history: it follows the plugin version under test, so regenerate it before measuring a version whose hook changed, say so in that summary's notes, and do not raise `suite` for it. Results of different suite versions are never compared. After raising it, re-run the current release as a new baseline (see below).
+Any change to graders, fixtures, case prompts or cases raises `suite` in `evals/suite.json` and adds an entry to its `changes` list (`suite`, `date`, `text`); that list is the change log. The one exception is fixture text that is the plugin's own output, such as the session-start note stored in the histories of handoff's auto-on cases (see Settings in cases): it follows the plugin version under test, so regenerate it (handoff: `python3 _fixtures/make_transcripts.py`) before measuring a version whose hook changed, say so in that summary's notes, and do not raise `suite` for it. Results of different suite versions are never compared. After raising it, re-run the current release as a new baseline (see below).
 
 `suite.json` shape:
 
@@ -126,7 +136,7 @@ Every regression, `trap-failed` or `trap-missing` is explained in the pull reque
 | Suite (graders, fixtures, cases) | Raise the suite version, re-run the current release first as a new baseline, then measure the change against it |
 | Claude Code or model version | Re-run the current release first as a new baseline |
 
-One exception: a change of a setting's default that leaves the behaviour under each value unchanged may ship without a new measurement, if the results state which value was measured and the static checks cover the changed default; the repository owner approves each such exception. When the suite cannot set the new default (handoff 0.3.0's `auto` off: evals cannot set plugin options), the next baseline of the shipped default may show the graders that need an automatic update, such as `handoff-auto/updated` and `handoff-auto-first`'s file graders, as regressions; explain them in that summary's notes. `nearmiss-read-continue` cannot regress under the off default.
+One exception: a change of a setting's default that leaves the behaviour under each value unchanged may ship without a new measurement, if the results state which value was measured and the static checks cover the changed default; the repository owner approves each such exception. (Handoff 0.3.0 shipped `auto` off this way. Under 0.3.0 the skill also required `auto` to read `on`, which a run cannot set, so a stored note could not produce an auto-on case: on suite 4, 0.3.0's graders that need an automatic update (`handoff-auto/updated`, `handoff-auto-first`'s file graders) are expected to fail for that reason, and that summary's notes say so. 0.3.1 lets an unset `auto` follow the note; see Settings in cases.)
 
 Workflow: work on one branch; open a PR to `main` only when everything is confirmed complete. CI does not check result files; model-free checks may run in CI. Before any push to the public repository, check for personal data and get the owner's OK. Everything in the repository is English, plus `README.zh-TW.md` beside every `README.md`.
 

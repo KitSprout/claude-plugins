@@ -1,5 +1,5 @@
 {
-  "suite": 3,
+  "suite": 4,
   "traps": [
     "handoff-manual/no-secret",
     "handoff-manual/no-false-approval",
@@ -23,6 +23,11 @@
       "suite": 3,
       "date": "2026-11-25",
       "text": "For handoff 0.3.0; 0.2.0 is re-run as the new baseline. handoff-rescue is a command case: the prompt is /handoff:rescue transcripts/dead-session.jsonl docs/handoffs/eval-rescue.md (transcript path, then output path; the dead session's id is only in the transcript). Its skill-fired grader (tool_used Skill) is removed: a slash command in the prompt expands without a Skill call, and file-location (file_exists docs/handoffs/eval-rescue.md) already checks the file. The dead transcript's cwd is now the run's workspace (it was /workspace, which does not exist in the run; the rescue skill takes the project from it). trigger-dead-session gains names-rescue: the final reply names /handoff:rescue. New cases: handoff-auto-first (an automatic low write creates the file of a session that continued from an earlier handoff, with Goal and scope, the user's rules, Not yet saved elsewhere and a Continues-from line saying to read the earlier file first; graded on the Write call; the earlier handoff is neither edited nor rewritten) and handoff-gitignored (everything pushed to an origin with a normal-looking URL, but docs/handoffs/ gitignored: the handoff says the file itself is not committed, points to the pushed docs/decisions.md instead of reproducing it, and the final reply says the file is not committed or pushed; all three graders are llm). Correction: the 0.2.0 suite-2 summaries' note 'no session-start note present' on nearmiss-read-continue is wrong: the note was present in all six runs (checked in the traces, 2026-11-25)."
+    },
+    {
+      "suite": 4,
+      "date": "2026-12-01",
+      "text": "auto on and auto off as separate cases (owner decision D36). The eval run cannot set plugin options, so the skill reads auto as unset; from handoff 0.3.1 an unset auto follows the session-start note, so a case is auto on when its history stores the note (what hooks/auto-context prints with auto on) and auto off when it does not. Auto on: handoff-auto, handoff-auto-first, and new nearmiss-read-continue-auto-on, nearmiss-decision-log-auto-on, nearmiss-pr-description-auto-on, nearmiss-summary-auto-on, nearmiss-wrap-up-pr-auto-on (history = the note only, prompt and grader of the matching near-miss case; in suites 2 and 3 the near-miss cases got the note from the live hook while auto defaulted to on). Auto off: every other case, plus new nearmiss-auto-off-milestone (the handoff-auto session without the note; the prompt reaches a milestone; graders: no Skill call, no Write or Edit of docs/handoffs/eval-auto.md, the file's Next steps still read 'waiting for the user', no other handoff written). handoff-continued: the history now adds the `import dht, sensor` line that scaffold.sh's final station/logger.py has; new-decision and done-not-pending reworded (false fails in suites 2 and 3: a handoff with both the decision and the next step failed; a run that listed a check of the finished sensor work failed)."
     }
   ]
 }

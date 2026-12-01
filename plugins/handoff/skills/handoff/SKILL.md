@@ -1,21 +1,20 @@
 ---
 name: handoff
 description: >-
-  Use when the user runs /handoff or asks to hand off or for a handoff (of this session, or of another that can no longer run), or to wrap up before a new session;
-  or when the handoff plugin's session-start note says automatic updates are on and, from the user's second message on, a milestone was reached.
+  Use when the user runs /handoff or asks to hand off or for a handoff (of this session, or of another that can no longer run), or to wrap up before a new session.
   Writes or updates one handoff file.
 argument-hint: "[low|medium|high] [topic] [path]"
 ---
 
 # Session handoff
 
-A handoff lets a new session continue this work from one file, with the user typing only "Read <path> and continue". That reader has the file and the repository, maybe on another machine, but not this conversation. Choose what to write for that reader; where a content rule below does not serve them, follow the purpose. The limits on files, silence and secrets always hold.
+A handoff lets a new session continue this work from one file, with the user typing only "Read <path> and continue". That reader has the file and the repository, maybe on another machine, but not this conversation. Choose what to write for that reader; where a content rule below does not serve them, follow the purpose. The limits on files and secrets always hold.
 
 Asked in words (not through `/handoff:rescue`) for the handoff of another session that can no longer run: write nothing; ask the user to run `/handoff:rescue` with its id or transcript path.
 
 ## The file
 
-- Settings: dir `${user_config.dir}`, level `${user_config.level}`, auto `${user_config.auto}`. A value that is empty or still reads `${user_config.…}` is unset: level defaults to `medium`, auto to `off`.
+- Settings: dir `${user_config.dir}`, level `${user_config.level}`, auto `${user_config.auto}` (read only by automatic.md). A value that is empty or still reads `${user_config.…}` is unset: level defaults to `medium`.
 - Arguments: `$ARGUMENTS`. A level word; a path (starts with `/`, `~/`, `./` or `../`, or ends in `.md` or `/`); the rest is the topic.
 - Location, first that applies: the path given; a handoff location named in CLAUDE.md (project or `~/.claude/`), CLAUDE.local.md or AGENTS.md; the `dir` setting (relative to the project root); `<project root>/docs/handoffs/`. Name the file `YYYY-MM-DD-HHMM-<topic>.md`, with the time from `date`. A path naming an existing file that is not a handoff: write a new file in its folder.
 - One file per session: the one whose Session line holds `${CLAUDE_SESSION_ID}` (`grep -l 'Session: ${CLAUDE_SESSION_ID}'` in the handoff folder and any path this session wrote to); if none does, you have not written one yet. Later writes edit its sections in place with Edit (no appended update sections), never rewritten from memory. Remove an item only when this session shows it done, wrong or no longer wanted; once a record holds an item, take it out of "Not yet saved elsewhere".
@@ -57,12 +56,12 @@ Before acting, check <records> for changes since the last update.
 
 A manual run uses the level given, else the `level` setting, else medium.
 
-- **low:** Where things stand (a line or two), Next steps, Waiting on the user, Decisions, Tried or rejected, What changed; other sections stay as they are. When low creates the file, it also writes Goal and scope, The user's rules and Not yet saved elsewhere, and its Continues-from line reads "read it first; this file holds only what changed since". Automatic updates always use low.
+- **low:** Where things stand (a line or two), Next steps, Waiting on the user, Decisions, Tried or rejected, What changed; other sections stay as they are. When low creates the file, it also writes Goal and scope, The user's rules and Not yet saved elsewhere, and its Continues-from line reads "read it first; this file holds only what changed since".
 - **medium:** the whole template, including its Continues-from line.
 - **high:** medium, then a general-purpose subagent given only the handoff path, which writes nothing, lists what the handoff misses or gets wrong; verify its findings and fix the handoff.
 
 A manual run ends with: a line saying so if the file is not committed and pushed; one question if "Not yet saved elsewhere" lists anything (where to save it, with a recommendation); then the full path (and its branch, if not the default) and "In a new session, say: Read <path> and continue".
 
-## Automatic
+## Automatic updates
 
-Only when the session-start note says automatic updates are on and auto is `on`, `On` or `ON`; in the main conversation (not a subagent) after the user has typed at least two messages; when a turn answering the user finished a task they asked for, or the user decided something; and when something the handoff records has changed. Then update once at level low, just before the final reply, with no questions and no other files. Say nothing about it: not the update, its path, the `auto` setting or /handoff. If a write is denied, stop automatic updates for this session and say so once.
+For an automatic update (the handoff plugin's session-start note says automatic updates are on), first read `${CLAUDE_PLUGIN_ROOT}/skills/handoff/automatic.md` and follow it. Until you have read it, write nothing; if you cannot read it, make no automatic update.
