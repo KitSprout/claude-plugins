@@ -2,6 +2,8 @@
 
 ## How to measure
 
+`scripts/usage.py` does all of this and prints the rows of a debate folder's `usage.md` table (SKILL.md section 8). The steps below are for checking it or for measuring by hand.
+
 Claude Code keeps each subagent's transcript as JSONL in the session's project folder: `<config dir>/projects/<project>/<session id>/subagents/agent-<id>.jsonl`, with `agent-<id>.meta.json` beside it naming the agent's description. Agents run by a workflow sit under `subagents/workflows/<run id>/`. Count each assistant message once (by `message.id`):
 
 ```

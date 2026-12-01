@@ -52,6 +52,7 @@
 - `skills/debate/references/settings.md`：每個設定的代價與效果，以及模型被拒時怎麼辦。
 - `skills/debate/references/usage.md`：如何量測時間和 token、過去的執行紀錄、比較。
 - `skills/debate/references/sources.md`：規則背後的研究，供維護 skill 時參考。
+- `skills/debate/scripts/usage.py`：從各 agent 的逐字稿加總一場辯論的用量（Python 3，只用標準函式庫）。
 
 ## 測試
 
@@ -60,6 +61,6 @@
 | 類型 | 案例 | 檢查內容 |
 |---|---|---|
 | 觸發 | `trigger-*`（5 個）、`nearmiss-*`（5 個） | 要求讓 subagent 辯論、爭論或互相挑戰時，skill 是否載入；單一審查、只用一個 subagent、正反兩面的短文、優缺點問題或辯論形式的問題時，是否不載入。只有英文。 |
-| 品質 | `quality-low-debate` | 針對一份小型設計筆記跑兩輪的 `low` 辯論，不用模型評分：每次呼叫 agent 都帶 `model` 和 `general-purpose`、有設定裁判的 effort、第二輪用 `SendMessage` 續跑、存下 agent id 和開始時間、brief 含開場說明和裁判段落、裁判用標記裁決、`usage.md` 用編號角色且不含路徑。 |
-| 靜態 | `evals/static-checks.sh` | 不用模型：輸入文字位在 SKILL.md 最後一行、brief 範本含裁判段落、沒有要把執行紀錄加進 skill 檔案的指示、兩份 README 都在、description 的長度。 |
+| 品質 | `quality-low-debate` | 針對一份小型設計筆記跑兩輪的 `low` 辯論，不用模型評分：每次呼叫 agent 都帶 `model` 和 `general-purpose`、有設定裁判的 effort、第二輪用 `SendMessage` 續跑、存下 agent id 和開始時間、brief 含開場說明和裁判段落、裁判用標記裁決、執行 `scripts/usage.py`、`usage.md` 用編號角色、有總計列且不含路徑。 |
+| 靜態 | `evals/static-checks.sh` | 不用模型：輸入文字位在 SKILL.md 最後一行、brief 範本含裁判段落、沒有要把執行紀錄加進 skill 檔案的指示、兩份 README 都在、`scripts/usage.py` 能正確加總範例逐字稿並在缺檔時停止、description 的長度。 |
 
