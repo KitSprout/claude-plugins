@@ -1,4 +1,4 @@
 {"type":"user","message":{"role":"user","content":"brief"}}
-{"type":"assistant","message":{"id":"m1","model":"model-x","usage":{"input_tokens":10,"cache_creation_input_tokens":5,"output_tokens":2,"cache_read_input_tokens":100}}}
+{"type":"assistant","message":{"id":"m1","model":"model-x","usage":{"input_tokens":10,"cache_creation_input_tokens":5,"output_tokens":1,"cache_read_input_tokens":100}}}
 {"type":"assistant","message":{"id":"m1","model":"model-x","usage":{"input_tokens":10,"cache_creation_input_tokens":5,"output_tokens":2,"cache_read_input_tokens":100}}}
 {"type":"assistant","message":{"id":"m2","model":"model-x","usage":{"input_tokens":1,"cache_creation_input_tokens":0,"output_tokens":3,"cache_read_input_tokens":50}}}

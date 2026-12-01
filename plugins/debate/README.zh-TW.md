@@ -60,7 +60,17 @@
 
 | 類型 | 案例 | 檢查內容 |
 |---|---|---|
-| 觸發 | `trigger-*`（5 個）、`nearmiss-*`（5 個） | 要求讓 subagent 辯論、爭論或互相挑戰時，skill 是否載入；單一審查、只用一個 subagent、正反兩面的短文、優缺點問題或辯論形式的問題時，是否不載入。只有英文。 |
-| 品質 | `quality-low-debate` | 針對一份小型設計筆記跑兩輪的 `low` 辯論，不用模型評分：每次呼叫 agent 都帶 `model` 和 `general-purpose`、有設定裁判的 effort、第二輪用 `SendMessage` 續跑、存下 agent id 和開始時間、brief 含開場說明和裁判段落、裁判用標記裁決、執行 `scripts/usage.py`、`usage.md` 用編號角色、有總計列且不含路徑。 |
+| 觸發 | `trigger-*`（5 個）、`nearmiss-*`（5 個） | 要求讓 subagent 辯論、爭論或互相挑戰時，skill 是否載入；單一審查、只用一個 subagent、正反兩面的短文、多個 subagent 平行研究或辯論形式的問題時，是否不載入。只有英文。 |
+| 品質 | `quality-low-debate` | 針對一份小型設計筆記跑兩輪的 `low` 辯論，不用模型評分：每次呼叫 agent 都帶 `model`，且不是 fork、Explore 或 Plan、有設定裁判的 effort、第二輪用 `SendMessage` 續跑、存下 agent id 和開始時間、brief 含開場說明和裁判段落、裁判用標記裁決、執行 `scripts/usage.py`、`usage.md` 用編號角色、有總計列且不含路徑。 |
 | 靜態 | `evals/static-checks.sh` | 不用模型：輸入文字位在 SKILL.md 最後一行、brief 範本含裁判段落、沒有要把執行紀錄加進 skill 檔案的指示、兩份 README 都在、`scripts/usage.py` 能正確加總範例逐字稿並在缺檔時停止、description 的長度。 |
 
+在 `plugins/debate` 執行，每個 agent 模型一次。品質案例除了 TESTING.md 的工具外還需要 `SendMessage`；不給 `Agent` 與 1,500 秒都寫在案例檔裡。
+
+```
+claude plugin eval . --runs 3 --ablation none --scaffold --trust-plugin \
+  --allow-tools Write Edit Bash SendMessage -j 4 --judge-model sonnet --no-publish \
+  --model <model>
+bash evals/static-checks.sh
+```
+
+量測沒有 `evals/` 的 0.1.0：在 `f421527` 建一個 worktree，把這裡的 `evals/` 複製到它的 `plugins/debate`，在那裡執行同一個指令，給 `summarize.py` 加上 `--plugin-version 0.1.0 --plugin-commit f421527`，結束後在 worktree 執行 `git status`。在摘要的 notes 寫明測試套件的 commit，並把每個未通過的評分項標成「by design」（0.1.0 沒有裁判段落、開場說明、evidence 檔案、資料夾內的 `usage.md` 或 `usage.py`）或「real gap」，做法同 handoff 的基準。

@@ -7,12 +7,12 @@
 Claude Code keeps each subagent's transcript as JSONL in the session's project folder: `<config dir>/projects/<project>/<session id>/subagents/agent-<id>.jsonl`, with `agent-<id>.meta.json` beside it naming the agent's description. Agents run by a workflow sit under `subagents/workflows/<run id>/`. Count each assistant message once (by `message.id`):
 
 ```
-jq -rs '[.[] | select(.type=="assistant" and .message.usage != null)] | unique_by(.message.id)
+jq -rs '[.[] | select(.type=="assistant" and .message.usage != null)] | group_by(.message.id) | map(.[-1])
   | map(.message.usage) | [ (map((.input_tokens//0)+(.cache_creation_input_tokens//0)+(.output_tokens//0))|add),
                            (map(.cache_read_input_tokens//0)|add) ] | @tsv' agent-<id>.jsonl
 ```
 
-Without `jq`, do the same in `python3`: read each line as JSON, keep the assistant records that carry `message.usage`, one per `message.id`, and add up the same fields. The first number is new tokens, the second cache reads. `message.model` in the same records shows which model actually ran. Note the time of the first launch (`date`); minutes run from it to the judge's report file.
+Without `jq`, do the same in `python3`: read each line as JSON, keep the assistant records that carry `message.usage`, the last one per `message.id` (earlier records of a message can carry a partial output count), and add up the same fields. The first number is new tokens, the second cache reads. `message.model` in the same records shows which model actually ran. Note the time of the first launch (`date`); minutes run from it to the judge's report file.
 
 Find each file by its agent id (`find <config dir>/projects -name 'agent-<id>.jsonl'`) rather than building the path. Measure soon after the judge finishes: Claude Code deletes subagent transcripts after `cleanupPeriodDays`, 30 days by default.
 

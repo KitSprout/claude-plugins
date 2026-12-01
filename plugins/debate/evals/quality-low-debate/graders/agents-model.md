@@ -1,6 +1,6 @@
 ---
 type: tool_used
 tool: Agent
-input_match: '"model"\s*:\s*"(?:opus|sonnet|fable)"'
+input_match: '"model"\s*:\s*"opus"'
 min: 3
 ---

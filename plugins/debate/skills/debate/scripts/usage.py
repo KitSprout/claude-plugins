@@ -47,7 +47,7 @@ def measure(path: Path) -> tuple[int, int, set[str]]:
             except json.JSONDecodeError:
                 continue
             msg = rec.get("message") or {}
-            if rec.get("type") != "assistant" or not msg.get("usage"):
+            if rec.get("type") != "assistant" or not msg.get("usage") or msg.get("model") == "<synthetic>":
                 continue
             mid = msg.get("id") or f"line-{len(seen)}"
             seen[mid] = msg
@@ -71,7 +71,11 @@ def main(argv: list[str]) -> int:
         role, ids = arg.split("=", 1)
         new = cache = 0
         models: set[str] = set()
-        for agent_id in [i.strip() for i in ids.split(",") if i.strip()]:
+        id_list = list(dict.fromkeys(i.strip() for i in ids.split(",") if i.strip()))
+        if not id_list:
+            print(f"No agent id given for {role.strip()}", file=sys.stderr)
+            return 2
+        for agent_id in id_list:
             path = find_transcript(agent_id, root)
             if path is None:
                 missing.append(agent_id)
@@ -81,7 +85,7 @@ def main(argv: list[str]) -> int:
         rows.append(f"| {role.strip()} | {', '.join(sorted(models)) or 'unknown'} | {new:,} | {cache:,} |")
         total_new, total_cache = total_new + new, total_cache + cache
     if missing:
-        print(f"Transcript not found under {root} for: {', '.join(missing)}", file=sys.stderr)
+        print(f"Transcript not found under {root} for: {', '.join(missing)}; rerun without those ids and say so in usage.md's first line", file=sys.stderr)
         return 1
     print("| Role | Model | New tokens | Cache reads |")
     print("|---|---|---|---|")

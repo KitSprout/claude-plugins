@@ -16,8 +16,8 @@ Track these steps and finish each before the next (a todo list where the platfor
 3. Round one, saving each agent's id and the launch time (section 5).
 4. Round two by resuming the same agents, when `rounds=2` (section 5).
 5. The judge (sections 5 and 6).
-6. Check the judge's citations, record unresolved objections, report (section 7).
-7. Measure and write `usage.md` (section 8).
+6. Check the judge's citations and record unresolved objections (section 7, items 1-2).
+7. Measure and write `usage.md` (section 8), then report (section 7, items 3-5).
 
 ## 1. Read the request
 

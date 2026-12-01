@@ -58,7 +58,17 @@ The suite in `evals/` follows [TESTING.md](../../TESTING.md) at the repository r
 
 | Kind | Cases | What they check |
 |---|---|---|
-| Triggering | `trigger-*` (5), `nearmiss-*` (5) | Whether the skill loads for requests to have subagents debate, argue or challenge each other, and stays unloaded for a single review, one subagent, an essay on both sides, a pros-and-cons question, or a question about debate formats. English only. |
-| Quality | `quality-low-debate` | A two-round `low` debate on a small design note, graded without a model: every agent call passes `model` and `general-purpose`, the judge's effort is set, round two resumes by `SendMessage`, the agent ids and launch time are saved, the brief holds the start line and the judge's section, the judge rules with labels, the session runs `scripts/usage.py`, and `usage.md` names numbered roles, has a total row and no paths. |
+| Triggering | `trigger-*` (5), `nearmiss-*` (5) | Whether the skill loads for requests to have subagents debate, argue or challenge each other, and stays unloaded for a single review, one subagent, an essay on both sides, parallel research by several subagents, or a question about debate formats. English only. |
+| Quality | `quality-low-debate` | A two-round `low` debate on a small design note, graded without a model: every agent call passes `model` and is never a fork, Explore or Plan, the judge's effort is set, round two resumes by `SendMessage`, the agent ids and launch time are saved, the brief holds the start line and the judge's section, the judge rules with labels, the session runs `scripts/usage.py`, and `usage.md` names numbered roles, has a total row and no paths. |
 | Static | `evals/static-checks.sh` | No model: the typed words sit on the last line of SKILL.md, the brief template holds the judge's section, no instruction to add runs to the skill's files, both READMEs exist, `scripts/usage.py` sums a fixture transcript correctly and stops on a missing one, the description's length. |
 
+Run it from `plugins/debate`, once per agent model. The quality case needs `SendMessage` besides TESTING.md's tools; withholding `Agent` and the 1,500 s limit are in the case files.
+
+```
+claude plugin eval . --runs 3 --ablation none --scaffold --trust-plugin \
+  --allow-tools Write Edit Bash SendMessage -j 4 --judge-model sonnet --no-publish \
+  --model <model>
+bash evals/static-checks.sh
+```
+
+To measure 0.1.0, which has no `evals/`: make a worktree at `f421527`, copy this `evals/` into its `plugins/debate`, run the same command there, pass `summarize.py` `--plugin-version 0.1.0 --plugin-commit f421527`, and run `git status` in the worktree afterwards. In the summary's notes, name the suite commit and mark each failing grader "by design" (0.1.0 has no judge section, start line, evidence files, folder `usage.md` or `usage.py`) or "real gap", as handoff's baselines do.
