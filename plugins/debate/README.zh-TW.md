@@ -21,7 +21,7 @@
 /debate:debate [low|medium|high|max] [設定=值 ...] <要辯論的內容>
 ```
 
-範例：`/debate:debate the storage plan`、`/debate:debate high rounds=1 sides=2 the release checklist`、`/debate:debate low debaters=sonnet`。沒指定預設組合時跑 `medium`，它的時間和用量與這個 skill 出現前的辯論相近。沒給主題時，會從對話中取主題，並說明它怎麼理解。只有規則或其他 skill 要求辯論時，session 會先提議並等待。
+範例：`/debate:debate the storage plan`、`/debate:debate high rounds=1 sides=2 the release checklist`、`/debate:debate low debaters=sonnet`。沒指定預設組合時跑 `medium`；實際量測的執行紀錄在 skill 的 `references/usage.md`。沒給主題時，會從對話中取主題，並說明它怎麼理解。只有規則或其他 skill 要求辯論時，session 會先提議並等待。
 
 ## 預設組合
 

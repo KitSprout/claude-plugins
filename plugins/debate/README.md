@@ -19,7 +19,7 @@ Ask in words, in any language ("have subagents debate this", "debate this plan")
 /debate:debate [low|medium|high|max] [setting=value ...] <what to debate>
 ```
 
-Examples: `/debate:debate the storage plan`, `/debate:debate high rounds=1 sides=2 the release checklist`, `/debate:debate low debaters=sonnet`. With no preset named, it runs `medium`, whose time and usage are close to those of debates run before this skill. With no subject, it takes the subject from the conversation and says how it read it. When only a rule or another skill calls for a debate, the session proposes it and waits.
+Examples: `/debate:debate the storage plan`, `/debate:debate high rounds=1 sides=2 the release checklist`, `/debate:debate low debaters=sonnet`. With no preset named, it runs `medium`; measured runs are in the skill's `references/usage.md`. With no subject, it takes the subject from the conversation and says how it read it. When only a rule or another skill calls for a debate, the session proposes it and waits.
 
 ## Presets
 
