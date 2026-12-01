@@ -23,7 +23,7 @@ The user starts a debate by typing the command or by asking for one in words; ei
 - With no preset named, use `medium`: its time and usage are close to those of the earlier debates that read sources (`references/usage.md`). Never use `max` unless the user names it.
 - When one objective check could settle the question (a test, reading the code, counting real data), run it if it is cheap and read-only. If it settles the question, say so and ask whether to still debate; otherwise go on.
 - Choose the format (section 2). State in one line: format, preset, the settings that differ from it, expected minutes and tokens (`references/usage.md`). Then start.
-- Ask the user not to interrupt the session while the agents run: an interruption stops every background agent.
+- Ask the user not to stop the session while the agents run: Ctrl+C, a Stop sent from another device, or ending the session can stop background agents. Section 5 says how to resume or rerun a stopped one.
 
 ## 2. Format
 
@@ -60,8 +60,8 @@ Any setting can be changed after the preset, for example `/debate:debate medium 
 | `judge-effort` | high (default), xhigh, max | higher is slower | higher thinks more | not measured |
 
 - `sides` is a maximum. When the question has more options, name in the start line which options get an advocate.
-- Pass `model` on every agent call; nothing inherits from the session. This keeps the debaters off the top tier when the session itself runs on it.
-- Set the judge's effort; leave debater effort unset unless the user sets it. Neither effect is measured (`references/usage.md`).
+- Pass `model` on every agent call, as an alias (`opus`, `sonnet`, `fable`): without it a subagent normally runs on the session's model. This keeps the debaters off the top tier when the session itself runs on it.
+- Set the judge's effort with the agent call's `effort` parameter; leave debater effort unset unless the user sets it. Neither effect is measured (`references/usage.md`).
 - A preset adopts `sonnet` only when comparisons show it helps time, usage and results together; one blind comparison so far (`references/usage.md`) did not. When the user picks `sonnet` or `mixed`, say so in the start line.
 
 ### When a model is refused or fails
@@ -85,14 +85,14 @@ If the subject so far lives only in the conversation, write it to `subject.md` b
 
 ## 5. Running it
 
-Each agent's prompt holds the brief's path, its role and lens or position, the round, its report path, its length limit, "do not read the other reports in this folder until round two gives them to you", and "return only the report's summary". Keep each debater's agent id from its launch result; round two resumes it by that id.
+Each agent's prompt holds the brief's path, its role and lens or position, the round, its report path, its length limit, "do not read the other reports in this folder until round two gives them to you", and "return only the report's summary". Start every agent fresh, as a `general-purpose` agent in Claude Code: not a fork, which shares the session's model and conversation, and not Explore or Plan, which cannot write a report. Keep each debater's agent id from its launch result; round two resumes it by sending it a message with that id (in Claude Code, the `SendMessage` tool with `to` set to the id). An agent the user stopped may refuse the message; then use the fresh-agent route in step 2. Write each agent's role and id to `evidence/agents.txt` as it launches, and the first launch's `date` to `evidence/start-time.txt`, so the run can still be measured after a compaction or from another session.
 
 1. **Round one.** All debaters at once, each blind to the others.
 2. **Round two** (when `rounds=2`). Resume each debater with the paths of the others' reports; when one cannot be resumed, give a fresh agent its predecessor's report as its own position. For each of the others' findings it checks the source and says agree, partly agree or disagree, with the evidence, stating a rejected point in its strongest form first; then it keeps, changes or withdraws its own. The aim is to verify, not to persuade or agree.
 3. **Judge.** A fresh agent that took no part, given the paths of the brief, the subject and every report.
 
 - Every report names the source of each claim or marks it inferred. Unsourced findings are dropped. A failed command is missing evidence, not evidence against.
-- When agents stop (an interruption, an error, nothing returned): check which report files exist and rerun each missing one once, asking the user first where the platform requires a yes to relaunch. If one is still missing, name the missing role in the result.
+- When agents stop (an interruption, an error, nothing returned): check which report files exist. Resume each agent whose report is missing by its id; if the message is refused or nothing returns, rerun it fresh once, asking the user first where the platform requires a yes to relaunch. If one is still missing, name the missing role in the result.
 
 ## 6. The judge
 
@@ -122,6 +122,6 @@ The judge:
 
 ## 9. Files
 
-One folder per debate beside the topic's notes; when there are none, the session's scratch folder, named in the start line. Debate folders can hold quotes from private material, so keep them out of anything published unless the user says otherwise. Files: `brief.md`, `subject.md` when needed, one report per agent and round (`<lens or side>-<round>.md`), `judge.md`, `usage.md` (section 8), and `evidence/` for command output that a claim rests on.
+One folder per debate beside the topic's notes; when there are none, the session's scratch folder, named in the start line. Debate folders can hold quotes from private material, so keep them out of anything published unless the user says otherwise. Files: `brief.md`, `subject.md` when needed, one report per agent and round (`<lens or side>-<round>.md`), `judge.md`, `usage.md` (section 8), and `evidence/` for command output that a claim rests on, the agent ids and the launch time.
 
 The research these rules draw on is listed in `references/sources.md`; it is for maintaining this skill, not for running a debate.

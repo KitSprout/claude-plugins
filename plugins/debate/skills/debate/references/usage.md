@@ -10,7 +10,9 @@ jq -rs '[.[] | select(.type=="assistant" and .message.usage != null)] | unique_b
                            (map(.cache_read_input_tokens//0)|add) ] | @tsv' agent-<id>.jsonl
 ```
 
-The first number is new tokens, the second cache reads. `message.model` in the same records shows which model actually ran. Minutes run from the first launch to the judge's report file.
+The first number is new tokens, the second cache reads. `message.model` in the same records shows which model actually ran. Note the time of the first launch (`date`); minutes run from it to the judge's report file.
+
+Find each file by its agent id (`find <config dir>/projects -name 'agent-<id>.jsonl'`) rather than building the path. Measure soon after the judge finishes: Claude Code deletes subagent transcripts after `cleanupPeriodDays`, 30 days by default.
 
 ## Past measurements
 
@@ -25,6 +27,7 @@ One machine, November 2026, the models of that time. Debater and judge effort we
 | review of this skill's first draft, preset `high` (then called gate) | 3 sides x 2 rounds (two resumed, one fresh), `opus` debaters at effort high, `fable` judge at effort high, word limits in the brief | 72, including one reviewer rerun after an interruption; judge 7 | 1.04M | 12.6M |
 | check of this skill's rewrite, preset `low` | 2 sides x 1 round, `opus` reviewers (effort unset) reading the earlier debate's reports, diffs and docs, `opus` judge at effort high | 23 (reviewers 17 each, judge 5) | 0.91M | 15.3M |
 | second check of this skill, preset `low` | 2 sides x 1 round, `opus` reviewers (effort unset) limited to one diff, reports capped at 800 words, `opus` judge at effort high | 6 (reviewers 2-3, judge 3) | 0.34M | 3.7M |
+| an option debate on a design choice, preset `medium` | 3 sides x 2 rounds (resumed), `opus` judge at effort high, reading a brief, a subject file and the files they list, read-only checks, word limits in the brief | 19 | 1.14M | 22.6M |
 
 ## Comparisons
 
