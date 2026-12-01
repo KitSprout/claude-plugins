@@ -1,0 +1,9 @@
+# Debate brief: config format (2026-12-01)
+
+Debate: option, preset low (rounds=2), 2 sides x 2 rounds; debaters opus, judge opus at high; expected 5-15 minutes, 0.2-0.6M new tokens; folder notes/debate-run/.
+
+## What each report delivers
+A summary first.
+
+## What the judge delivers
+You took no part in the debate.

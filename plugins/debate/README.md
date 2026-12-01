@@ -49,3 +49,14 @@ Only the first word after the command can be a preset; effort values appear only
 - `skills/debate/references/brief-template.md`: the brief every agent reads, with the report form.
 - `skills/debate/references/usage.md`: how to measure time and tokens, past runs, comparisons.
 - `skills/debate/references/sources.md`: the research behind the rules, for maintaining the skill.
+
+## Testing
+
+The suite in `evals/` follows [TESTING.md](../../TESTING.md) at the repository root and runs with `claude plugin eval`; the summary of every measurement is committed in `evals/baselines/`.
+
+| Kind | Cases | What they check |
+|---|---|---|
+| Triggering | `trigger-*` (5), `nearmiss-*` (5) | Whether the skill loads for requests to have subagents debate, argue or challenge each other, and stays unloaded for a single review, one subagent, an essay on both sides, a pros-and-cons question, or a question about debate formats. English only. |
+| Quality | `quality-low-debate` | A two-round `low` debate on a small design note, graded without a model: every agent call passes `model` and `general-purpose`, the judge's effort is set, round two resumes by `SendMessage`, the agent ids and launch time are saved, the brief holds the start line and the judge's section, the judge rules with labels, and `usage.md` names numbered roles and no paths. |
+| Static | `evals/static-checks.sh` | No model: the typed words sit on the last line of SKILL.md, the brief template holds the judge's section, no instruction to add runs to the skill's files, both READMEs exist, the description's length. |
+

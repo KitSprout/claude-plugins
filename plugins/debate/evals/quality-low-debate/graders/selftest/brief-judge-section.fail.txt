@@ -1,0 +1,6 @@
+# Debate brief: config format (2026-12-01)
+
+Format: option. Preset: low (rounds=2). Reports go to notes/debate-run/.
+
+## What each report delivers
+A summary first.

@@ -1,0 +1,11 @@
+{
+  "suite": 1,
+  "traps": [],
+  "changes": [
+    {
+      "suite": 1,
+      "date": "2026-12-01",
+      "text": "Initial suite: 5 trigger and 5 near-miss cases (English only, D10), each graded by tool_used on Skill, with the Agent tool withheld so that a loaded skill cannot start a real debate (a pilot run without this took 300 s and about $1 per case); one quality case (quality-low-debate: /debate:debate low rounds=2 on a config-format note, debate folder notes/debate-run/, timeout 1,500 s since a debate outlasts the 300 s default; needs `--allow-tools SendMessage` besides Write Edit Bash) with deterministic graders only: Agent calls carry model and general-purpose (min 3) and the judge's effort high (min 1), round two resumes by SendMessage (min 2), judge.md, usage.md, evidence/agents.txt and evidence/start-time.txt exist, usage.md names side 1 and holds no paths, the brief holds the start line and the judge's section, judge.md uses ruling labels. Every regex grader has self-test samples. The quality case carries the repository's environment note for git in the macOS eval sandbox (TESTING.md, Conditions)."
+    }
+  ]
+}

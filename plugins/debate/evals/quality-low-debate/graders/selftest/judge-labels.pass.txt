@@ -1,0 +1,5 @@
+# Judge
+
+## Rulings
+1. TOML when the job runs on Python 3.11 or newer: FIX the cron line.
+2. A schema file: DEFER until an eleventh setting.
