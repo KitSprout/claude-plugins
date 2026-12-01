@@ -74,3 +74,15 @@ bash evals/static-checks.sh
 ```
 
 量測沒有 `evals/` 的 0.1.0：在 `f421527` 建一個 worktree，把這裡的 `evals/` 複製到它的 `plugins/debate`，在那裡執行同一個指令，給 `summarize.py` 加上 `--plugin-version 0.1.0 --plugin-commit f421527`，結束後在 worktree 執行 `git status`。在摘要的 notes 寫明測試套件的 commit，並把每個未通過的評分項標成「by design」（0.1.0 沒有裁判段落、開場說明、evidence 檔案、資料夾內的 `usage.md` 或 `usage.py`）或「real gap」，做法同 handoff 的基準。
+
+測試套件第 1 版的結果（每個案例 3 次，Claude Code 2.1.332，摘要在 `evals/baselines/`）：
+
+| 版本 | 模型 | 每次都通過的評分項 | 每次執行的 agent 費用 |
+|---|---|---|---|
+| 0.1.0 | Opus | 27 項中 18 項 | $0.26 |
+| 0.1.0 | Sonnet | 27 項中 18 項 | $0.16 |
+| 0.2.0 | Opus | 27 項中 27 項 | $0.32 |
+| 0.2.0 | Sonnet | 27 項中 27 項 | $0.20 |
+
+0.1.0 未通過的 9 項都是它本來沒有的功能（evidence 檔案、brief 的開場說明與裁判段落、辯論資料夾內的 `usage.md`、`usage.py`）；`compare.py` 沒有回報退步。觸發測試分不出兩版差異（兩版都是 15/15 觸發、0/15 誤觸發），而且是在不給 Agent 工具的情況下量測。限制：每個案例只跑 3 次、只有一個品質案例、skill 與測試出自同一作者。
+

@@ -72,3 +72,15 @@ bash evals/static-checks.sh
 ```
 
 To measure 0.1.0, which has no `evals/`: make a worktree at `f421527`, copy this `evals/` into its `plugins/debate`, run the same command there, pass `summarize.py` `--plugin-version 0.1.0 --plugin-commit f421527`, and run `git status` in the worktree afterwards. In the summary's notes, name the suite commit and mark each failing grader "by design" (0.1.0 has no judge section, start line, evidence files, folder `usage.md` or `usage.py`) or "real gap", as handoff's baselines do.
+
+Results of suite 1 (3 runs per case, Claude Code 2.1.332, summaries in `evals/baselines/`):
+
+| Version | Model | Graders passing in every run | Agent cost per run |
+|---|---|---|---|
+| 0.1.0 | Opus | 18 of 27 | $0.26 |
+| 0.1.0 | Sonnet | 18 of 27 | $0.16 |
+| 0.2.0 | Opus | 27 of 27 | $0.32 |
+| 0.2.0 | Sonnet | 27 of 27 | $0.20 |
+
+0.1.0 fails the nine graders for what it does not have (evidence files, the brief's start line and judge section, a `usage.md` in the debate folder, `usage.py`); `compare.py` reports no regression. Triggering did not separate the versions (15/15 trigger, 0/15 near-miss on both), and it is measured with the Agent tool withheld. Limits: three runs per case, one quality case, the same author wrote the skill and the tests.
+
