@@ -88,7 +88,7 @@ def main(argv: list[str]) -> int:
         rows.append(f"| {role.strip()} | {', '.join(sorted(models)) or 'unknown'} | {new:,} | {cache:,} |")
         total_new, total_cache = total_new + new, total_cache + cache
     if missing and unreadable:
-        print(f"Cannot read {', '.join(sorted(set(unreadable)))} (permission denied; a Bash sandbox can block the config folder), so these transcripts were not found: {', '.join(missing)}. Ask the user to let this run outside the sandbox; if they decline, write \"not measured\" in usage.md and say why.", file=sys.stderr)
+        print(f"Cannot read {', '.join(sorted(set(unreadable)))} (permission denied; a Bash sandbox can block the config folder), so these transcripts were not found: {', '.join(missing)}. Ask the user to let this run outside the sandbox; if they decline, write usage.md's table with \"not measured\" in the token columns and say why.", file=sys.stderr)
         return 3
     if missing:
         print(f"Transcript not found under {root} for: {', '.join(missing)}; rerun without those ids and say so in usage.md's first line", file=sys.stderr)
