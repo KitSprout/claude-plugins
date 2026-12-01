@@ -14,7 +14,7 @@ The first number is new tokens, the second cache reads. `message.model` in the s
 
 ## Past measurements
 
-One machine, November 2026, the models of that time. Debater and judge effort were unset unless noted. A guide for the start line, not a promise; add each finished run.
+One machine, November 2026, the models of that time. Debater and judge effort were unset unless noted. A guide for the start line, not a promise. These rows ship with the plugin and change only in its repository; each finished run's figures go to `usage.md` in that debate's folder (SKILL.md section 8).
 
 | Run | Shape | Minutes | New tokens | Cache reads |
 |---|---|---|---|---|

@@ -117,10 +117,11 @@ The judge:
 
 - Units: minutes from the first launch to the judge's report; tokens as new (input, cache write, output) and cache reads, kept apart. Prices change; token counts do not.
 - The token figure in an agent's completion notice is not its total usage. Sum usage from the agents' transcripts where the session can read them (`references/usage.md`); otherwise give the notice's figure and say what it is.
-- Usage follows how much source each agent reads and how long it thinks, not the length of its report. Before launch, give an expected range from the measurements in `references/usage.md`; for a shape no past run matches, say "not measured" and name the nearest run. Add each finished run there.
+- Usage follows how much source each agent reads and how long it thinks, not the length of its report. Before launch, give an expected range from the measurements in `references/usage.md`; for a shape no past run matches, say "not measured" and name the nearest run.
+- Write each finished run's figures to `usage.md` in the debate folder (section 9). First line: date; shape (format, preset, changed settings, sides x rounds, and what drove usage: sources read, checks run, word limits); minutes. Then `| Role | Model | New tokens | Cache reads |`, one row per role (`side 1`, `side 2`, ..., `judge`) with the model its transcript records, and a total row. No words from the subject, side names included, and no paths, so the figures can be shared on their own. Never add a run to this skill's files: an update installs a fresh copy, and the shipped measurements, the same on every machine, change only in the plugin's repository.
 
 ## 9. Files
 
-One folder per debate beside the topic's notes; when there are none, the session's scratch folder, named in the start line. Debate folders can hold quotes from private material, so keep them out of anything published unless the user says otherwise. Files: `brief.md`, `subject.md` when needed, one report per agent and round (`<lens or side>-<round>.md`), `judge.md`, and `evidence/` for command output that a claim rests on.
+One folder per debate beside the topic's notes; when there are none, the session's scratch folder, named in the start line. Debate folders can hold quotes from private material, so keep them out of anything published unless the user says otherwise. Files: `brief.md`, `subject.md` when needed, one report per agent and round (`<lens or side>-<round>.md`), `judge.md`, `usage.md` (section 8), and `evidence/` for command output that a claim rests on.
 
 The research these rules draw on is listed in `references/sources.md`; it is for maintaining this skill, not for running a debate.
