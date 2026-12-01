@@ -6,8 +6,6 @@ argument-hint: "[low|medium|high|max] [setting=value ...] <what to debate>"
 
 # Debate
 
-Words typed after the command, if any: `$ARGUMENTS`
-
 A debate finds what the author of a design missed and settles disputed points with evidence before the user decides. Its value comes from independent first reports and from checking claims at the source; arguing back and forth adds little by itself. The user decides; the debate prepares the decision.
 
 The user starts a debate by typing the command or by asking for one in words; either is the yes. When only a rule or another skill calls for a debate, propose it with its preset, minutes and tokens, and wait.
@@ -19,7 +17,7 @@ The user starts a debate by typing the command or by asking for one in words; ei
   - a `key=value` word with a known key (section 3) is a setting wherever it stands; a repeated key takes its last value;
   - an unknown key, a value outside its choices, or an old preset name (`quick`, `standard`, `gate`) as the first word is named in the start line and ignored;
   - the rest is the subject. When it is missing or unclear, take it from the conversation and say how you read it.
-- When the user asked in words instead, read their message, not the words shown at the top of this skill: take a preset only when they name it as one ("use high", "at low"), and a setting only when they give its value ("two sides", "one round"). The rest is the subject or context. State the reading in the start line.
+- When the user asked in words instead, read their message, not the words shown at the end of this skill: take a preset only when they name it as one ("use high", "at low"), and a setting only when they give its value ("two sides", "one round"). The rest is the subject or context. State the reading in the start line.
 - With no preset named, use `medium`; its measured runs are in `references/usage.md`. Never use `max` unless the user names it.
 - When one objective check could settle the question (a test, reading the code, counting real data), run it if it is cheap and read-only. If it settles the question, say so and ask whether to still debate; otherwise go on.
 - Choose the format (section 2). Before the first launch, send the start line and copy it into the brief's header: `Debate: <format>, preset <p> (<changed settings>), <n> sides x <r> rounds; debaters <model>, judge <model> at <effort>; expected <a-b> minutes, <x-y>M new tokens; folder <path>.` Add after it, where sections 1 and 3 ask: how the request was read, the words ignored, and which options get an advocate. Take the expected range from `references/usage.md` (section 8).
@@ -118,3 +116,5 @@ The judge reads only the brief, the subject and the reports, so its duties are i
 One folder per debate beside the topic's notes; when there are none, the session's scratch folder, named in the start line. Debate folders can hold quotes from private material, so keep them out of anything published unless the user says otherwise. Files: `brief.md`, `subject.md` when needed, `author-position.md` when the author has one (round two only), one report per agent and round (`<lens or side>-<round>.md`), `judge.md`, `usage.md` (section 8), `unresolved.md` when the topic has no place for pending work, and `evidence/` for command output that a claim rests on, the agent ids, the launch time, and each agent's `evidence/<role>/`.
 
 The research these rules draw on is listed in `references/sources.md`; it is for maintaining this skill, not for running a debate.
+
+Words typed after the command, if any: `$ARGUMENTS`
