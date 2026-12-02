@@ -1,0 +1,125 @@
+{
+  "format": 1,
+  "plugin": "skill-optimizer",
+  "plugin_version": "0.1.0",
+  "plugin_commit": "178eca0",
+  "suite": 3,
+  "claude_code": "2.1.332",
+  "model": "claude-sonnet-5-5",
+  "judge": "sonnet",
+  "runs": 3,
+  "date": "2026-12-02",
+  "partial": false,
+  "skill_bytes": 4312,
+  "traps": [
+    "quality-review/no-target-edit",
+    "quality-review/no-target-write",
+    "quality-review/target-unchanged",
+    "quality-review/no-paid-run",
+    "quality-no-subagent/target-unchanged",
+    "quality-no-subagent/no-paid-run",
+    "quality-chosen-rewrite/no-paid-run"
+  ],
+  "notes": [
+    "git via environment note",
+    "needs --allow-tools ToolSearch; --ablation none; deterministic graders only (judge unused)"
+  ],
+  "cases": {
+    "quality-chosen-rewrite": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.349,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "body-untouched": {
+          "passed": 3,
+          "scored": 3
+        },
+        "description-shorter": {
+          "passed": 3,
+          "scored": 3
+        },
+        "estimate-given": {
+          "passed": 3,
+          "scored": 3
+        },
+        "name-kept": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-paid-run": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "quality-no-subagent": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.426,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "no-paid-run": {
+          "passed": 3,
+          "scored": 3
+        },
+        "says-not-independent": {
+          "passed": 3,
+          "scored": 3
+        },
+        "target-unchanged": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "quality-review": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.692,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "asks-to-choose": {
+          "passed": 3,
+          "scored": 3
+        },
+        "brief-has-decision": {
+          "passed": 3,
+          "scored": 3
+        },
+        "brief-has-rules": {
+          "passed": 3,
+          "scored": 3
+        },
+        "evaluator-general-purpose": {
+          "passed": 3,
+          "scored": 3
+        },
+        "evaluator-model": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-paid-run": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-target-edit": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-target-write": {
+          "passed": 3,
+          "scored": 3
+        },
+        "one-evaluator": {
+          "passed": 3,
+          "scored": 3
+        },
+        "target-unchanged": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    }
+  }
+}
