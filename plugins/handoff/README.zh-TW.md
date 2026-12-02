@@ -94,11 +94,14 @@ bash evals/static-checks.sh
 
 Claude Code 2.1.332，評審模型 `sonnet`，每個版本每個案例跑 3 次，使用 `claude-opus-5-5` 和 `claude-sonnet-5-5`。0.3.0 是第 4 版測試套件的新基準（它的外掛程式碼配上第 4 版的案例，session 開始提示由它自己的 hook 重新產生）。摘要檔：`evals/baselines/0.3.0__suite-4__*.json` 和 `evals/baselines/0.3.1__suite-4__*.json`。
 
-| | 0.3.0 | 0.3.1 |
-|---|---|---|
-| Opus 5.5，通過的判定 | 187 / 213 | 208 / 213 |
-| Sonnet 5.5，通過的判定 | 189 / 213 | 207 / 213 |
-| 列出或載入的 skill 檔（SKILL.md） | 9,041 bytes | 8,624 bytes（另有只在自動更新時讀取的 `automatic.md`，1,233 bytes） |
+| | 0.2.0（僅供比較） | 0.3.0 | 0.3.1 |
+|---|---|---|---|
+| Opus 5.5，通過的判定 | 189 / 213 | 187 / 213 | 208 / 213 |
+| Sonnet 5.5，通過的判定 | 184 / 213 | 189 / 213 | 207 / 213 |
+| 同上，不計 `read-automatic`（只有 0.3.1 有 automatic.md） | Opus 189 / 207，Sonnet 184 / 207 | Opus 187 / 207，Sonnet 189 / 207 | Opus 202 / 207，Sonnet 201 / 207 |
+| 列出或載入的 skill 檔（SKILL.md） | 6,879 bytes | 9,041 bytes | 8,624 bytes（另有只在自動更新時讀取的 `automatic.md`，1,233 bytes） |
+
+0.2.0 是事後補量、僅供比較（摘要標記為 `compare-only`）：它的 hook 只要 `auto` 不是 off 就會輸出提示，所以每個案例都帶著提示執行，它的 auto 關閉案例其實不是關閉；它也沒有 `/handoff:rescue`。與 0.3.x 的差異：提示存在時它會自動更新（它把沒設定視為開啟），但第一份自動建立的檔案缺少目標和 Continues-from 行；遇到「Read <路徑> and continue」會載入 skill（不載入的比例：Opus 0/3，Sonnet 2/3）；Sonnet 漏掉「只在這台機器」和「沒有 push」的提醒；Sonnet 原地修改先前交接檔 3/3，而 0.3.0 和 0.3.1 是 1/3。
 
 - auto 開啟：0.3.1 在兩個模型上通過 `handoff-auto` 和 `handoff-auto-first` 的所有判定（3/3），包括新的 `read-automatic`（寫入前讀了 automatic.md）和 `silent`。0.3.0 大多不通過，符合預期：它的 skill 還要求 `auto` 為 `on`，而評估無法設定。
 - 不該觸發的案例：11 個在兩個版本、兩個模型的每次執行中都沒有載入 skill，包括 5 個 auto 開啟的變體和 `nearmiss-auto-off-milestone`。

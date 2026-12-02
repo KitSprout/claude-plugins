@@ -92,11 +92,14 @@ bash evals/static-checks.sh
 
 Claude Code 2.1.332, judge `sonnet`, 3 runs per case per version, `claude-opus-5-5` and `claude-sonnet-5-5`. 0.3.0 is the new baseline on suite 4 (its plugin code with the suite-4 cases, the session-start note regenerated from its own hook). Summaries: `evals/baselines/0.3.0__suite-4__*.json` and `evals/baselines/0.3.1__suite-4__*.json`.
 
-| | 0.3.0 | 0.3.1 |
-|---|---|---|
-| Opus 5.5, assertions passed | 187 / 213 | 208 / 213 |
-| Sonnet 5.5, assertions passed | 189 / 213 | 207 / 213 |
-| Skill files listed or loaded (SKILL.md files) | 9,041 bytes | 8,624 bytes (plus `automatic.md`, 1,233 bytes, read only for automatic updates) |
+| | 0.2.0 (compare only) | 0.3.0 | 0.3.1 |
+|---|---|---|---|
+| Opus 5.5, assertions passed | 189 / 213 | 187 / 213 | 208 / 213 |
+| Sonnet 5.5, assertions passed | 184 / 213 | 189 / 213 | 207 / 213 |
+| Same, without `read-automatic` (only 0.3.1 has automatic.md) | Opus 189 / 207, Sonnet 184 / 207 | Opus 187 / 207, Sonnet 189 / 207 | Opus 202 / 207, Sonnet 201 / 207 |
+| Skill files listed or loaded (SKILL.md files) | 6,879 bytes | 9,041 bytes | 8,624 bytes (plus `automatic.md`, 1,233 bytes, read only for automatic updates) |
+
+0.2.0 was measured afterwards for comparison only (summaries labelled `compare-only`): its hook prints the note unless `auto` is off, so every case ran with the note, and its auto-off cases are not auto off; it has no `/handoff:rescue`. Where it differs from 0.3.x: it updates automatically when the note is present (it treats unset as on) but its first automatic file lacks the goal and the Continues-from line; it loads the skill on "Read <path> and continue" (Opus 0/3, Sonnet 2/3 unloaded); Sonnet misses the local-only and not-pushed warnings; and Sonnet edits an earlier handoff in place 3/3, where 0.3.0 and 0.3.1 do 1/3.
 
 - Auto on: 0.3.1 passed every grader of `handoff-auto` and `handoff-auto-first` 3/3 on both models, including the new `read-automatic` (automatic.md read before the write) and `silent`. 0.3.0 fails most of them, as expected: its skill also requires `auto` to read `on`, which an eval run cannot set.
 - Near misses: all 11 stayed unloaded in every run on both versions and models, the 5 auto-on variants and `nearmiss-auto-off-milestone` included.
