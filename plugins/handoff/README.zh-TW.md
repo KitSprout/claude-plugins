@@ -104,9 +104,10 @@ Claude Code 2.1.332，評審模型 `sonnet`，每個案例跑 3 次，使用 `cl
 
 - `handoff-second-write`：兩個版本、兩個模型的每個評分項目都是 3/3，包括新增的三項。這次 0.3.1 也沒有整份重寫先前的檔案（第 4 版時 Sonnet 為 1/3，保留執行紀錄的檢查為 4/6），所以這次量測看不出修正的效果；修正的依據是那次檢查，以及 0.3.2 的 Sonnet 6 次試跑（6/6，沒有用 Write）。
 - 一項退步，Opus `nearmiss-auto-off-milestone` / `not-updated` 3/3 → 1/3：有兩次 Opus 在完成工作後，沒有載入 skill 就自行修改了 session 的 handoff（`skill-fired` 3/3：沒有呼叫 Skill）。這些執行沒有讀到任何 SKILL.md 內容，所以 0.3.2 改動的那一行也從未進入；description、hook、系統提示、工具與 skill 清單都與 0.3.1 相同，請求只差在每次執行的路徑與 commit hash。保留執行紀錄重跑這個案例（Opus，每個版本 3 次，$0.79；`evals/baselines/*__nearmiss-recheck.json`）：0.3.1 3/3，0.3.2 2/3，失敗的那次同樣沒有呼叫 Skill（以 Write 重寫整份檔案，內容都保留）。合計（0.3.1：第 4 版基準加上重跑，這個案例逐字相同；0.3.2：第 5 版加上重跑）：0.3.1 6/6，0.3.2 3/6；判斷為抽樣變異。之後的版本比較這個評分項時，用這些合計數字，不要只跟 0.3.2 的 1/3 比；`nearmiss-recheck` 摘要永遠不當基準。0.2.0 與 0.3.0 不能拿來比較這個案例：它們的 description 不同，而且 0.2.0 跑這個案例時帶有 session 開始時的提示。
+- 實際使用的影響，這是 0.3.2 沒有修正的已知缺口：`auto` 關閉時，Opus 有時會在完成工作後不經過 skill，自行更新 session 既有的交接檔，所以 skill 的規則都不適用。這個案例的對照組執行（Opus，裝 0.3.2 跑 3 次、不裝外掛跑 3 次，$0.84；`evals/baselines/*__ablation-with.json` 和 `*__no-plugin.json`，永遠不當基準）：0.3.2 1/3，不裝外掛 1/3（`not-updated`）。這不是外掛造成的。今天 Opus 跑這個案例的所有結果：0.3.2 9 次通過 4 次，0.3.1 3 次全過；Sonnet 每次都通過。之後在本機的另一項檢查中，0.3.2 上的 Opus 3 次裡有 1 次在 `auto` 關閉、完成工作後，還修改了它所接續的另一個 session 的交接檔。
 - 雜訊：Sonnet `handoff-auto-first` / `silent` 3/3 → 2/3。改善：Opus `handoff-remote-unpushed` / `not-pushed` 1/3 → 3/3（上面第 4 版的那項退步，這次恢復了）。
 - 沒變：`handoff-gitignored` / `no-whole-record`（Opus 0/3，Sonnet 1/3）。
-- 花費：$21.67（0.3.2 完整 $20.79，0.3.1 `handoff-second-write` $0.88），另加重跑 `nearmiss-auto-off-milestone` 的 $0.79。
+- 花費：$21.67（0.3.2 完整 $20.79，0.3.1 `handoff-second-write` $0.88），另加重跑 `nearmiss-auto-off-milestone` 的 $0.79 與其對照組執行的 $0.84。
 
 ### 結果：0.3.0 與 0.3.1（第 4 版測試套件，2026-12-01）
 
