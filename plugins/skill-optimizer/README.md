@@ -26,7 +26,7 @@ The skill has `disable-model-invocation: true`: Claude never starts it on its ow
 1. Reads the target skill's files and history, noting recorded decisions and measured regressions.
 2. Runs free static checks: `claude plugin validate`, name and description rules, sizes.
 3. Hands the evaluation to one fresh subagent that gets the target's files and the rules, not the session's conclusions, and returns findings, with at least two options for each one that matters.
-4. Checks the subagent's claims at the source and puts findings, options and a recommendation to you; you choose.
+4. Checks the subagent's claims at the source and puts findings, options and a recommendation to you, then stops until you choose. If no subagent can be started, it says so and asks before evaluating in the session, marked as not independent.
 5. Applies only what you chose and shows the diff with sizes before and after.
 6. Proposes trigger or behaviour tests only when a change can affect them, and runs them only after giving an estimated cost and getting your yes.
 

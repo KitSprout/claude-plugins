@@ -16,7 +16,8 @@ for r in description body-and-structure testing; do
   n=$(wc -l <"$d/references/$r.md" | tr -d ' ')
   [ "$n" -le 100 ] && ok "references/$r.md is $n lines (no table of contents needed)" || no "references/$r.md is $n lines: add a table of contents or split"
 done
-grep -nE '\]\((\.\./|references/)|see `?references/' "$d"/references/*.md && no "a reference file points to another reference file" || ok "references are one level deep"
+bad=$(grep -ohE '[A-Za-z0-9_./-]+\.md' "$d"/references/*.md | sed 's#.*/##' | sort -u | grep -vxE 'description\.md|body-and-structure\.md|testing\.md|SKILL\.md|README\.md|TESTING\.md|CONTRIBUTING\.md|CHANGELOG\.md|CLAUDE\.md')
+[ -z "$bad" ] && ok "references name no file outside the three linked from SKILL.md (one level deep)" || no "references name other files: $bad"
 for r in "$p/README.md" "$p/README.zh-TW.md"; do [ -f "$r" ] && ok "$(basename "$r") exists" || no "$(basename "$r") missing"; done
 lines=$(wc -l <"$skill" | tr -d ' '); bytes=$(wc -c <"$skill" | tr -d ' ')
 [ "$lines" -lt 500 ] && ok "SKILL.md is $lines lines" || no "SKILL.md is $lines lines (500 or more)"

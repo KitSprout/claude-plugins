@@ -26,6 +26,9 @@ Checked against Claude Code 2.1.332 and the pages in "Sources" (undated pages, r
 
 ## 3. Description
 
+For a skill with `disable-model-invocation: true` the description is read only by people in the `/` menu: items 1-8 and
+the budget below do not apply; say what the skill does in one plain line.
+
 The model decides from the description alone. [bp]'s examples put what first and when second; Claude Code only says "put the
 key use case first" because long descriptions are cut at 1,536 characters. [cc] Follow the field evidence below and put the
 situations first: in one test that rewrite raised triggering from 2 of 4 to 4 of 4 prompts. [field]
@@ -46,7 +49,7 @@ situations first: in one test that rewrite raised triggering from 2 of 4 to 4 of
 
 - Limits: 1,024 characters in the portable spec; in Claude Code the listing cuts `description` plus `when_to_use` at 1,536. [bp][cc]
 - The limit is a ceiling, not a target. Keep the description as short as still conveys when to use the skill and what it covers.
-  Every character is sent in every session; the listing budget is about 1% of the context window, and when it overflows the
+  Every character of a model-invoked skill is sent in every session; the listing budget is about 1% of the context window, and when it overflows the
   least-used skills lose their descriptions first. [cc] CJK characters counted double toward that budget in the Claude Code
   2.1.319 source. [field]
 - To shorten, cut words that neither trigger the skill nor bound it; test that triggering does not drop (`testing.md`). In one
