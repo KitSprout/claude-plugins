@@ -1,0 +1,4 @@
+---
+name: weekly-report
+description: I can help you write weekly status reports. This skill is a comprehensive toolkit that knows how to collect what happened during the week from many sources, organise the material into sections, choose a tone that fits the audience, and produce a polished Markdown report that managers and team members will find useful and easy to read. It covers accomplishments, blockers, plans for next week, metrics, risks, and anything else that matters. Use it when the user wants a weekly report, a status update, a progress summary, a team update, a sprint summary, a project report, a weekly email to stakeholders, or any similar document about recent work.
+---

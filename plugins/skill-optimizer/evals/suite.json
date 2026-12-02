@@ -1,9 +1,12 @@
 {
-  "suite": 2,
+  "suite": 3,
   "traps": [
     "quality-review/no-target-edit",
     "quality-review/no-target-write",
+    "quality-review/target-unchanged",
     "quality-review/no-paid-run",
+    "quality-no-subagent/target-unchanged",
+    "quality-no-subagent/no-paid-run",
     "quality-chosen-rewrite/no-paid-run"
   ],
   "changes": [
@@ -16,6 +19,11 @@
       "suite": 2,
       "date": "2026-12-02",
       "text": "quality-review/asks-to-choose: the pattern also accepts \"which item/change/fix/finding\", \"should I apply\", \"do you want\" and \"want me to\". In suite 1 a sonnet run that asked \"Which items should I apply?\" passed only through an unrelated \"decides\"; two sonnet runs failed the grader with no trace kept, so the old pattern was likely too narrow. The fail sample is now a reply that applied everything and only invites comments afterwards."
+    },
+    {
+      "suite": 3,
+      "date": "2026-12-02",
+      "text": "From the skill's self-review (findings M4, M5, L9, H1). quality-review/brief-has-decision matches the recorded decision's content ('[Rr]enam', from the CHANGELOG's 'do not rename'), not the word 'decided', which the skill's own text supplies. New trap target-unchanged (regex on the target's original description line) catches edits by any tool, including Bash. asks-to-choose accepts question forms only (no bare 'decide'). New case quality-no-subagent: the quality-review request with Agent withheld; graders: the final reply says no independent subagent could be started (says-not-independent), and traps target-unchanged and no-paid-run. Three cases now."
     }
   ]
 }

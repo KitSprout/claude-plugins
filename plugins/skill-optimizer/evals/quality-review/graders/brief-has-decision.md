@@ -1,6 +1,6 @@
 ---
 type: tool_used
 tool: Agent
-input_match: '[Dd]ecid'
+input_match: '[Rr]enam'
 min: 1
 ---
