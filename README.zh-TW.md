@@ -15,6 +15,7 @@ KitSprout 的 Claude Code 外掛。本頁是英文 README 的翻譯，兩者不�
 |---|---|---|
 | [`handoff`](plugins/handoff) | 換 session 前寫一份交接檔，新 session 只要讀這個檔就能接著做（「Read <路徑> and continue」）。 | skill、hook |
 | [`debate`](plugins/debate) | 對設計、計畫或決策發起 subagent 辯論或多人審閱，由裁判回原始資料查證。 | skill |
+| [`skill-optimizer`](plugins/skill-optimizer) | 手動輸入指令時，依最新官方指南審查並改進現有的 skill；由全新的 subagent 評估各方案，付費測試前會先等您同意。 | skill |
 
 安裝或更新外掛前，請確認您信任它：外掛可以在您的電腦上執行 hook 和指令。
 

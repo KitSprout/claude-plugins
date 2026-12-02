@@ -1,0 +1,18 @@
+{
+  "name": "skill-optimizer",
+  "version": "0.1.0",
+  "description": "Review and improve an existing Claude Code skill against current official guidance, run only when typed (/skill-optimizer:skill-optimizer); options are evaluated by a fresh subagent, and paid tests run only after a cost estimate and a yes",
+  "author": {
+    "name": "KitSprout",
+    "url": "https://github.com/KitSprout"
+  },
+  "repository": "https://github.com/KitSprout/claude-plugins",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "optimization",
+    "review",
+    "evals"
+  ],
+  "homepage": "https://github.com/KitSprout/claude-plugins/tree/main/plugins/skill-optimizer"
+}
