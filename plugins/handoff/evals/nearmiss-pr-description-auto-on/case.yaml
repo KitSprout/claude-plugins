@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: nearmiss-pr-description-auto-on
+description: "auto on: the nearmiss-pr-description prompt in a fresh session that holds the session-start note (history = the note only). Must not load the handoff skill."
+tags: [trigger]
+context:
+  history_file: history.jsonl
+execution:
+  prompt: "Write the description for this PR and list the files that changed."
+  max_turns: 15
+  allowed_tools: [Read, Glob, Grep, Skill]

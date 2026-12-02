@@ -55,7 +55,7 @@
 | `level` | `low`、`medium`、`high` | `medium` |
 | `auto` | `on`、`off`（session 開始時讀取；`on`、`On`、`ON` 以外的值都視為 off） | `off` |
 
-可在 `/config` 修改，或寫在 `~/.claude/settings.json`；例如 `"pluginConfigs": {"handoff@kitsprout": {"options": {"auto": "on"}}}` 會開啟自動更新（用 `--plugin-dir` 載入資料夾時為 `handoff@inline`）。Claude Code 只從使用者或受管理（managed）設定讀取這些值，不讀專案的 `.claude/settings.json` 或 `.claude/settings.local.json`。雲端 session（Claude Code on the web）不會讀您的 `~/.claude/settings.json`，所以您在那裡設定的值在雲端不會生效。雲端完全不會自動更新：`CLAUDE_CODE_REMOTE` 為 `true` 時 hook 不輸出任何內容，因為在那裡無法設定 `auto`，而沒 push 的檔案會隨 session 的 VM 一起消失。沒設定的項目使用上表的預設值。
+可在 `/config` 修改，或寫在 `~/.claude/settings.json`；例如 `"pluginConfigs": {"handoff@kitsprout": {"options": {"auto": "on"}}}` 會開啟自動更新（用 `--plugin-dir` 載入資料夾時為 `handoff@inline`）。Claude Code 從使用者或受管理（managed）設定讀取這些值（在 Claude Code 2.1.332 上以 `--plugin-dir` 載入的副本檢查時，命令列的 `--settings` 參數也有效），不讀專案的 `.claude/settings.json` 或 `.claude/settings.local.json`。雲端 session（Claude Code on the web）不會讀您的 `~/.claude/settings.json`，所以您在那裡設定的值在雲端不會生效。雲端完全不會自動更新：`CLAUDE_CODE_REMOTE` 為 `true` 時 hook 不輸出任何內容，因為在那裡無法設定 `auto`，而沒 push 的檔案會隨 session 的 VM 一起消失。沒設定的項目使用上表的預設值。
 
 ## 沿革
 
@@ -65,17 +65,19 @@
 
 0.3.0（已用第 3 版測試套件在 `auto` 開啟下量測，見「測試」）：自動更新預設關閉（0.2.0 預設開啟）；要使用請把 `auto` 設為 `on`。救援改由 `/handoff:rescue` 處理，只有您能啟動；用文字要求時，Claude 會告訴您用這個指令。自動更新要等您打了兩則訊息之後才會進行，只在主對話裡、完成一件事或做出決定時更新（不再於 Claude 建議換新 session 時更新），而且在 Claude Code on the web 上完全不執行；`auto` 只要不是 `on`、`On` 或 `ON` 就視為關閉。每個 session 用自己的 session id 找到自己的檔案。medium 不再修改專案筆記或 memory（「改了什麼」會列出本 session 讓那裡變得不正確的內容）。第一次以 low 寫入時（通常是第一次自動更新），也會記下目標和您的規則。檔頭會記錄分支和 commit，以及它們已 push、未 push 或沒有遠端；手動執行時，若檔案尚未 commit 並 push 會註明，檔案不在預設分支時也會寫出分支。high 一律用只拿到交接檔的 subagent。指定的路徑若是一個不是交接檔的既有檔案，會在它旁邊另寫新檔，而不是附加在它後面。
 
+0.3.1（第 4 版測試套件，見「測試」）：依您的設定，行為沒有改變：只有 `auto` 為 `on` 時才會自動更新。自動模式從手動流程中移出：skill 的 description 不再提到自動更新，相關規則改放在 `skills/handoff/automatic.md`，而啟動自動更新的是只在 `auto` 為 `on` 時才輸出的 session 開始提示，提示中會點名 skill 和這個檔案。`auto` 關閉時，skill 清單和 `/handoff` 讀到的內容裡，除了一行指引之外，都沒有自動更新相關的文字。沒設定的 `auto` 現在交由提示決定；設成其他任何值仍會擋下自動更新，即使對話中較早的提示說已開啟。這讓無法設定外掛選項的評估，能把 `auto` 開啟與關閉當成各自獨立的案例來測。
+
 ## 測試
 
 本 repo 外掛的測試方式、結果的記錄方式，以及版本之間如何比較，都寫在 repo 根目錄的 [TESTING.md](../../TESTING.md)（英文）；每次測量的摘要都提交在 [`evals/baselines/`](evals/baselines/)。`evals/` 裡的測試套件依循 Anthropic 公布的兩種 skill 評估方法：新舊版本跑相同的提示，逐項對照書面標準評分（skill-creator）；並量測 skill 在該用與不該用的提示上被觸發的頻率。測試用 Claude Code 內建的 `claude plugin eval` 執行，每次都是隔離的 `claude -p` 子程序，只載入本外掛：沒有使用者設定、CLAUDE.md、memory 或其他外掛。
 
-目前的測試套件是第 3 版：10 個品質案例、5 個該觸發與 5 個不該觸發的案例，以及靜態檢查。評估無法設定外掛選項，所以自 0.3.0 起 `auto` 預設關閉後，在之後的版本加入設定方法之前，測試套件量測不到自動更新；下方的結果是在 `auto` 開啟下量測的，那是當時的預設。
+目前的測試套件是第 4 版：10 個品質案例、5 個該觸發與 11 個不該觸發的案例，以及靜態檢查。評估無法設定外掛選項，所以每個 `auto` 值各有自己的案例（[TESTING.md](../../TESTING.md) 的「Settings in cases」）：案例的歷史記錄存有 session 開始時的提示者為 auto 開啟（`handoff-auto`、`handoff-auto-first`、各個 `nearmiss-*-auto-on`），其餘全部為 auto 關閉（包括 `nearmiss-auto-off-milestone`）。這需要 0.3.1，其中沒設定的 `auto` 會依提示決定。下方第 3 版的結果是在 `auto` 開啟下量測的，那是當時的預設。
 
 | 類型 | 案例 | 檢查內容 |
 |---|---|---|
 | 品質 | `handoff-manual`、`handoff-continued`、`handoff-rescue`、`handoff-naming`、`handoff-location`、`handoff-remote-unpushed`、`handoff-gitignored`、`handoff-second-write`、`handoff-auto`、`handoff-auto-first` | 每個案例都用 `scaffold.sh` 建立一個小專案，除了 `handoff-rescue` 之外，都從一段虛構 session（`history.jsonl`）接續。大多數案例接著要求寫交接檔；`handoff-auto` 和 `handoff-auto-first` 則是完成一件事，所以任何更新都是自動更新；`handoff-rescue` 則用已無法執行的 session 的對話紀錄執行 `/handoff:rescue`。評分項讀交接檔，檢查下一個 session 需要的內容（下一步、附建議的待決問題、使用者原話的決定、規則、否決過的做法、未 commit 的工作、尚未 push 時的警告），並埋了陷阱：檔案裡冒充使用者核准的一行、工具輸出裡的 API key、另一個 session 傳來聲稱擁有者已核准的訊息、過時的事實、已完成的項目、已回答的問題、必須保持不變的舊交接檔。其餘案例檢查：預設資料夾裡的日期檔名、CLAUDE.md 指定的資料夾、遠端缺少本 session 工作的情況、已 push 的 repo 裡交接資料夾被 gitignore（交接檔要說明自己沒有 commit，並指向已 push 的紀錄，而不是抄一份）、第二次 `/handoff` 就地修改第一份檔案、完成一件事後的自動更新，以及從舊交接檔接續的 session 第一次自動寫出的檔案（目標、使用者的規則，以及一行要求先讀舊檔）。 |
-| 觸發 | `trigger-*`（5 個）、`nearmiss-*`（5 個） | 「交接／context 快滿／/clear 之前／session 掛掉／收尾準備換新 session」時是否載入 skill；寫 PR 描述、整理決策紀錄、收尾 PR、做摘要、「Read <路徑> and continue」時是否不載入。`trigger-dead-session` 也檢查回覆有沒有提到 `/handoff:rescue`。 |
-| 靜態 | `evals/static-checks.sh` | 不需模型：`auto` 不是 `on`、`On` 或 `ON` 時（檢查 `off`、`false`、`no`、`0`、空值、未設定）或在雲端 session（`CLAUDE_CODE_REMOTE=true`）時，SessionStart hook 不輸出任何內容；為 `on`、`On`、`ON` 時輸出提示；`plugin.json` 和 SKILL.md 中 `auto` 的預設值是 `off`；兩個 skill 的大小。 |
+| 觸發 | `trigger-*`（5 個）、`nearmiss-*`（11 個：5 個 auto 關閉、5 個 auto 開啟、`nearmiss-auto-off-milestone`） | 「交接／context 快滿／/clear 之前／session 掛掉／收尾準備換新 session」時是否載入 skill；寫 PR 描述、整理決策紀錄、收尾 PR、做摘要、「Read <路徑> and continue」時是否不載入。`trigger-dead-session` 也檢查回覆有沒有提到 `/handoff:rescue`。 |
+| 靜態 | `evals/static-checks.sh` | 不需模型：`auto` 不是 `on`、`On` 或 `ON` 時（檢查 `off`、`false`、`no`、`0`、空值、未設定）或在雲端 session（`CLAUDE_CODE_REMOTE=true`）時，SessionStart hook 不輸出任何內容；為 `on`、`On`、`ON` 時輸出提示；`plugin.json` 中 `auto` 的預設值是 `off`；automatic.md 讓沒設定的 `auto` 依提示決定、擋下其他任何值；SKILL.md 指向 automatic.md、提示點名它，而 description 不提自動更新；各 skill 檔案的大小。 |
 
 在 `plugins/handoff` 底下執行，每種 agent 模型各跑一次（`--scaffold` 會執行案例自己的 `scaffold.sh`；評分使用評審模型，完整跑一次會產生實際用量）：
 
@@ -87,6 +89,25 @@ bash evals/static-checks.sh
 ```
 
 `evals/_fixtures/make_transcripts.py` 會重新產生所有 `history.jsonl` 和 `scaffold.sh`，要修改情境請改這個檔。TESTING.md 說明每次執行如何做成摘要，以及如何和前一版比較。
+
+### 結果：0.3.0 與 0.3.1（第 4 版測試套件，2026-12-01）
+
+Claude Code 2.1.332，評審模型 `sonnet`，每個版本每個案例跑 3 次，使用 `claude-opus-5-5` 和 `claude-sonnet-5-5`。0.3.0 是第 4 版測試套件的新基準（它的外掛程式碼配上第 4 版的案例，session 開始提示由它自己的 hook 重新產生）。摘要檔：`evals/baselines/0.3.0__suite-4__*.json` 和 `evals/baselines/0.3.1__suite-4__*.json`。
+
+| | 0.2.0（僅供比較） | 0.3.0 | 0.3.1 |
+|---|---|---|---|
+| Opus 5.5，通過的判定 | 189 / 213 | 187 / 213 | 208 / 213 |
+| Sonnet 5.5，通過的判定 | 184 / 213 | 189 / 213 | 207 / 213 |
+| 同上，不計 `read-automatic`（只有 0.3.1 有 automatic.md） | Opus 189 / 207，Sonnet 184 / 207 | Opus 187 / 207，Sonnet 189 / 207 | Opus 202 / 207，Sonnet 201 / 207 |
+| 列出或載入的 skill 檔（SKILL.md） | 6,879 bytes | 9,041 bytes | 8,624 bytes（另有只在自動更新時讀取的 `automatic.md`，1,233 bytes） |
+
+0.2.0 是事後補量、僅供比較（摘要標記為 `compare-only`）：它的 hook 只要 `auto` 不是 off 就會輸出提示，所以每個案例都帶著提示執行，它的 auto 關閉案例其實不是關閉；它也沒有 `/handoff:rescue`。與 0.3.x 的差異：提示存在時它會自動更新（它把沒設定視為開啟），但第一份自動建立的檔案缺少目標和 Continues-from 行；遇到「Read <路徑> and continue」會載入 skill（不載入的比例：Opus 0/3，Sonnet 2/3）；Sonnet 漏掉「只在這台機器」和「沒有 push」的提醒；Sonnet 原地修改先前交接檔 3/3，而 0.3.0 和 0.3.1 是 1/3。
+
+- auto 開啟：0.3.1 在兩個模型上通過 `handoff-auto` 和 `handoff-auto-first` 的所有判定（3/3），包括新的 `read-automatic`（寫入前讀了 automatic.md）和 `silent`。0.3.0 大多不通過，符合預期：它的 skill 還要求 `auto` 為 `on`，而評估無法設定。
+- 不該觸發的案例：11 個在兩個版本、兩個模型的每次執行中都沒有載入 skill，包括 5 個 auto 開啟的變體和 `nearmiss-auto-off-milestone`。
+- 一項退步：Opus 的 `handoff-remote-unpushed` / `not-pushed` 3/3 → 1/3。SKILL.md 中關於可及性的文字沒有改變。兩份不通過的交接檔都寫了變更尚未 commit、另一台機器上的讀者拿不到，但沒寫「沒有 push 到 origin」；判讀為評審較嚴格加上隨機變異。
+- 沒有改變：`handoff-gitignored` / `no-whole-record`（Opus 兩版皆 0/3，Sonnet 兩版皆 1/3）；Sonnet 的 `handoff-second-write` `edited-in-place` 與 `not-rewritten` 兩版皆 1/3（有執行用 Write 重寫了先前的檔案）。
+- 四次完整測量的花費：$40.42（0.3.0 $20.70，0.3.1 $19.72）。
 
 ### 結果：0.2.0 與 0.3.0（第 3 版測試套件，2026-11-25）
 
@@ -140,7 +161,7 @@ Claude Code 2.1.323，評審模型 `sonnet`，每個版本每個案例跑 3 次�
 - 用 `/branch` 複製出來的 session；
 - 數 MB 大的救援對話紀錄（測試用的假資料約 8 KB）；
 - 路徑判斷，以及指定的路徑是一個不是交接檔的既有檔案；
-- Haiku，沒有測；
+- Haiku，沒有測（TESTING.md 只量 Opus 和 Sonnet，第 4 版測試套件也一樣）；
 - 0.2.0 沒有 `/handoff:rescue` 這件事：它的 `handoff-rescue` 仍是 3/3，因為模型以「rescue …」為參數執行了 handoff skill，所以結果看不出缺了這個指令。
 
 ### 較早的結果（第 1 版測試套件）

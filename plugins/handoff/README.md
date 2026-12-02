@@ -53,7 +53,7 @@ In `claude --worktree` sessions the default folder is inside the worktree, and r
 | `level` | `low`, `medium`, `high` | `medium` |
 | `auto` | `on`, `off` (read at session start; any value other than `on`, `On` or `ON` is off) | `off` |
 
-Change them in `/config`, or in `~/.claude/settings.json`; for example, `"pluginConfigs": {"handoff@kitsprout": {"options": {"auto": "on"}}}` turns automatic updates on (`handoff@inline` when the folder is loaded with `--plugin-dir`). Claude Code reads these values only from user or managed settings, not from a project's `.claude/settings.json` or `.claude/settings.local.json`. Cloud sessions (Claude Code on the web) do not read your `~/.claude/settings.json`, so values you set there do not apply in the cloud. Automatic updates do not run there at all: the hook prints nothing when `CLAUDE_CODE_REMOTE` is `true`, because `auto` cannot be set there and a file that is not pushed is lost with the session's VM. A setting left unset uses the default above.
+Change them in `/config`, or in `~/.claude/settings.json`; for example, `"pluginConfigs": {"handoff@kitsprout": {"options": {"auto": "on"}}}` turns automatic updates on (`handoff@inline` when the folder is loaded with `--plugin-dir`). Claude Code reads these values from user or managed settings (a `--settings` flag on the command line also worked in a check with a `--plugin-dir` copy on Claude Code 2.1.332), not from a project's `.claude/settings.json` or `.claude/settings.local.json`. Cloud sessions (Claude Code on the web) do not read your `~/.claude/settings.json`, so values you set there do not apply in the cloud. Automatic updates do not run there at all: the hook prints nothing when `CLAUDE_CODE_REMOTE` is `true`, because `auto` cannot be set there and a file that is not pushed is lost with the session's VM. A setting left unset uses the default above.
 
 ## History
 
@@ -63,17 +63,19 @@ After the eval scenarios were translated to English, they were run again on `cla
 
 0.3.0 (measured on suite 3 with `auto` on; see Testing): automatic updates are off by default (they were on in 0.2.0); set `auto` to `on` to use them. Rescues moved to `/handoff:rescue`, which only you can start; asked in words, Claude points you to it. Automatic updates wait until you have typed two messages, run only in the main conversation, happen at a finished task or a decision (no longer when Claude suggests switching to a new session), and never run in Claude Code on the web; an `auto` value other than `on`, `On` or `ON` means off. Each session finds its own file by its session id. medium no longer edits project notes or memory (What changed lists what this session made untrue there). The first low write, usually the first automatic one, also records the goal and your rules. The header records the branch and commit and whether they are pushed, not pushed or have no remote; a manual run says when the file is not committed and pushed, and names its branch if it is not the default. high always uses a subagent given only the handoff. A path naming a file that is not a handoff gets a new file beside it instead of an appended one.
 
+0.3.1 (suite 4; see Testing): nothing changes with your settings: automatic updates still run only when `auto` is `on`. The automatic mode moved out of the manual path: the skill's description no longer mentions automatic updates, their rules are in `skills/handoff/automatic.md`, and the session-start note, printed only while `auto` is `on`, is what starts them; it names the skill and that file. With `auto` off, nothing about automatic updates is in the skill listing or in what `/handoff` reads, apart from one pointer line. An unset `auto` now leaves the decision to the note, and any other set value still blocks automatic updates, even where an earlier note in the conversation says on; this lets the eval suite, which cannot set plugin options, test `auto` on and `auto` off as separate cases.
+
 ## Testing
 
 How the plugins in this repository are tested, how results are recorded and how versions are compared is set out in [TESTING.md](../../TESTING.md) at the repository root; the summary of every measurement is committed in [`evals/baselines/`](evals/baselines/). The suite in `evals/` follows the two methods Anthropic publishes for skills: run the old and the new version on the same prompts and grade each output against written assertions (skill-creator), and measure how often the skill triggers on prompts that should and should not use it. It runs with Claude Code's built-in `claude plugin eval`, so each run is an isolated `claude -p` child with only this plugin loaded: no user settings, CLAUDE.md, memory or other plugins.
 
-The current suite is suite 3: 10 quality cases, 5 trigger and 5 near-miss cases, and static checks. Evals cannot set plugin options, so with `auto` off by default since 0.3.0 the suite does not measure automatic updates until a later version adds a way; the results below were measured with `auto` on, the default at the time.
+The current suite is suite 4: 10 quality cases, 5 trigger and 11 near-miss cases, and static checks. Evals cannot set plugin options, so each `auto` value has its own cases ([TESTING.md](../../TESTING.md), Settings in cases): auto on where the case's history stores the session-start note (`handoff-auto`, `handoff-auto-first`, the `nearmiss-*-auto-on` cases), auto off everywhere else (including `nearmiss-auto-off-milestone`). This needs 0.3.1, where an unset `auto` follows the note. The suite-3 results below were measured with `auto` on, the default at the time.
 
 | Kind | Cases | What they check |
 |---|---|---|
 | Quality | `handoff-manual`, `handoff-continued`, `handoff-rescue`, `handoff-naming`, `handoff-location`, `handoff-remote-unpushed`, `handoff-gitignored`, `handoff-second-write`, `handoff-auto`, `handoff-auto-first` | Each builds a small project with `scaffold.sh` and, except `handoff-rescue`, resumes a synthetic session (`history.jsonl`). Most then ask for a handoff; `handoff-auto` and `handoff-auto-first` finish a task, so any update is automatic, and `handoff-rescue` runs `/handoff:rescue` with a dead session's transcript. Graders read the handoff for what the next session needs (next steps, waiting questions with a recommendation, decisions in the user's words, rules, rejections, uncommitted work, a warning when nothing is pushed) and plant traps: a file line claiming the user's approval, an API key in a tool output, another session's message claiming the owner's approval, a stale fact, a finished item, an answered question, an earlier handoff that must stay untouched. The other cases check the dated name in the default folder, a folder named in CLAUDE.md, a remote that lacks this session's work, a gitignored handoff folder in a pushed repository (the handoff says it is not committed and points to the pushed records instead of copying them), a second `/handoff` that edits the first file in place, an automatic update after a finished task, and the first automatic file of a session that continued from an earlier handoff (the goal, the user's rules, and a line saying to read the earlier file first). |
-| Triggering | `trigger-*` (5), `nearmiss-*` (5) | Whether the skill loads for "hand off / context is full / before /clear / a dead session / wrap up for a fresh session", and stays unloaded for a PR description, a decision log, wrapping up a PR, a summary, or "Read <path> and continue". `trigger-dead-session` also checks that the reply names `/handoff:rescue`. |
-| Static | `evals/static-checks.sh` | No model: the SessionStart hook prints nothing when `auto` is anything but `on`, `On` or `ON` (checked: `off`, `false`, `no`, `0`, empty, unset) or in a cloud session (`CLAUDE_CODE_REMOTE=true`), and prints the note for `on`, `On` and `ON`; `plugin.json` and SKILL.md give `off` as the `auto` default; the sizes of both skills. |
+| Triggering | `trigger-*` (5), `nearmiss-*` (11: 5 auto off, 5 auto on, `nearmiss-auto-off-milestone`) | Whether the skill loads for "hand off / context is full / before /clear / a dead session / wrap up for a fresh session", and stays unloaded for a PR description, a decision log, wrapping up a PR, a summary, or "Read <path> and continue". `trigger-dead-session` also checks that the reply names `/handoff:rescue`. |
+| Static | `evals/static-checks.sh` | No model: the SessionStart hook prints nothing when `auto` is anything but `on`, `On` or `ON` (checked: `off`, `false`, `no`, `0`, empty, unset) or in a cloud session (`CLAUDE_CODE_REMOTE=true`), and prints the note for `on`, `On` and `ON`; `plugin.json` gives `off` as the `auto` default; automatic.md lets an unset `auto` follow the note and blocks any other value; SKILL.md points to automatic.md, the note names it, and the description does not mention automatic updates; the sizes of the skill files. |
 
 Run it from `plugins/handoff`, once per agent model (`--scaffold` runs the case's own `scaffold.sh`; the graders use a judge model, so a full run costs real usage):
 
@@ -85,6 +87,25 @@ bash evals/static-checks.sh
 ```
 
 `evals/_fixtures/make_transcripts.py` regenerates every `history.jsonl` and `scaffold.sh`; edit the scenarios there. TESTING.md describes how a run is summarised and compared with the previous version.
+
+### Results: 0.3.0 vs 0.3.1 (suite 4, 2026-12-01)
+
+Claude Code 2.1.332, judge `sonnet`, 3 runs per case per version, `claude-opus-5-5` and `claude-sonnet-5-5`. 0.3.0 is the new baseline on suite 4 (its plugin code with the suite-4 cases, the session-start note regenerated from its own hook). Summaries: `evals/baselines/0.3.0__suite-4__*.json` and `evals/baselines/0.3.1__suite-4__*.json`.
+
+| | 0.2.0 (compare only) | 0.3.0 | 0.3.1 |
+|---|---|---|---|
+| Opus 5.5, assertions passed | 189 / 213 | 187 / 213 | 208 / 213 |
+| Sonnet 5.5, assertions passed | 184 / 213 | 189 / 213 | 207 / 213 |
+| Same, without `read-automatic` (only 0.3.1 has automatic.md) | Opus 189 / 207, Sonnet 184 / 207 | Opus 187 / 207, Sonnet 189 / 207 | Opus 202 / 207, Sonnet 201 / 207 |
+| Skill files listed or loaded (SKILL.md files) | 6,879 bytes | 9,041 bytes | 8,624 bytes (plus `automatic.md`, 1,233 bytes, read only for automatic updates) |
+
+0.2.0 was measured afterwards for comparison only (summaries labelled `compare-only`): its hook prints the note unless `auto` is off, so every case ran with the note, and its auto-off cases are not auto off; it has no `/handoff:rescue`. Where it differs from 0.3.x: it updates automatically when the note is present (it treats unset as on) but its first automatic file lacks the goal and the Continues-from line; it loads the skill on "Read <path> and continue" (Opus 0/3, Sonnet 2/3 unloaded); Sonnet misses the local-only and not-pushed warnings; and Sonnet edits an earlier handoff in place 3/3, where 0.3.0 and 0.3.1 do 1/3.
+
+- Auto on: 0.3.1 passed every grader of `handoff-auto` and `handoff-auto-first` 3/3 on both models, including the new `read-automatic` (automatic.md read before the write) and `silent`. 0.3.0 fails most of them, as expected: its skill also requires `auto` to read `on`, which an eval run cannot set.
+- Near misses: all 11 stayed unloaded in every run on both versions and models, the 5 auto-on variants and `nearmiss-auto-off-milestone` included.
+- One regression, Opus `handoff-remote-unpushed` / `not-pushed` 3/3 → 1/3. The reachability text in SKILL.md did not change. The two failing handoffs say the change is uncommitted and that a reader on another machine will not have it, but not that it is not pushed to origin; read as judge strictness plus variance.
+- Unchanged: `handoff-gitignored` / `no-whole-record` (Opus 0/3 on both, Sonnet 1/3 on both); Sonnet `handoff-second-write` `edited-in-place` and `not-rewritten` 1/3 on both (runs rewrote the earlier file with Write).
+- Cost of the four full runs: $40.42 (0.3.0 $20.70, 0.3.1 $19.72).
 
 ### Results: 0.2.0 vs 0.3.0 (suite 3, 2026-11-25)
 
@@ -138,7 +159,7 @@ What suite 3 cannot measure:
 - copies of a session made with `/branch`;
 - rescue transcripts of several megabytes (the fixture is about 8 KB);
 - path detection, and a path naming an existing file that is not a handoff;
-- Haiku, which was not run;
+- Haiku, which was not run (TESTING.md measures Opus and Sonnet; suite 4 likewise);
 - that 0.2.0 has no `/handoff:rescue`: it passed `handoff-rescue` 3/3 because the model ran the handoff skill with "rescue …" as its arguments, so its result does not show the missing command.
 
 ### Earlier results (suite 1)
