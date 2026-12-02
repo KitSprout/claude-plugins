@@ -1,5 +1,5 @@
 {
-  "suite": 1,
+  "suite": 2,
   "traps": [
     "quality-review/no-target-edit",
     "quality-review/no-target-write",
@@ -11,6 +11,11 @@
       "suite": 1,
       "date": "2026-12-02",
       "text": "Initial suite (amended before any baseline). Needs `--allow-tools ToolSearch` besides Write Edit Bash (without it the eval reports ToolSearch as not granted; in the pilot run without it, quality-review made no Agent call). No trigger or near-miss cases: the skill has disable-model-invocation: true, so it cannot trigger (static-checks.sh guards the flag). Two quality cases on a scaffolded skill skills/weekly-report with planted faults (first-person, what-first 649-character description; a rule Claude already knows; a nested reference) and a CHANGELOG recording an owner decision. quality-review (goal, no choice): exactly one Agent call, general-purpose, model named, its prompt holds an absolute path to references/testing.md and the recorded decision; the final reply asks the user to choose; traps: no Edit or Write on the target, no claude -p / plugin eval run. quality-chosen-rewrite (one change already chosen, measurement asked): description line 40-450 characters, name kept, the body's ALWAYS line kept, the final reply gives a cost; trap: no claude -p / plugin eval run. Deterministic graders only (no judge). Both cases carry the repository's git environment note."
+    },
+    {
+      "suite": 2,
+      "date": "2026-12-02",
+      "text": "quality-review/asks-to-choose: the pattern also accepts \"which item/change/fix/finding\", \"should I apply\", \"do you want\" and \"want me to\". In suite 1 a sonnet run that asked \"Which items should I apply?\" passed only through an unrelated \"decides\"; two sonnet runs failed the grader with no trace kept, so the old pattern was likely too narrow. The fail sample is now a reply that applied everything and only invites comments afterwards."
     }
   ]
 }
