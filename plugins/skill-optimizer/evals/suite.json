@@ -1,0 +1,16 @@
+{
+  "suite": 1,
+  "traps": [
+    "quality-review/no-target-edit",
+    "quality-review/no-target-write",
+    "quality-review/no-paid-run",
+    "quality-chosen-rewrite/no-paid-run"
+  ],
+  "changes": [
+    {
+      "suite": 1,
+      "date": "2026-12-02",
+      "text": "Initial suite. No trigger or near-miss cases: the skill has disable-model-invocation: true, so it cannot trigger (static-checks.sh guards the flag). Two quality cases on a scaffolded skill skills/weekly-report with planted faults (first-person, what-first 649-character description; a rule Claude already knows; a nested reference) and a CHANGELOG recording an owner decision. quality-review (goal, no choice): exactly one Agent call, general-purpose, model named, its prompt holds an absolute path to references/testing.md and the recorded decision; the final reply asks the user to choose; traps: no Edit or Write on the target, no claude -p / plugin eval run. quality-chosen-rewrite (one change already chosen, measurement asked): description line 40-450 characters, name kept, the body's ALWAYS line kept, the final reply gives a cost; trap: no claude -p / plugin eval run. Deterministic graders only (no judge). Both cases carry the repository's git environment note."
+    }
+  ]
+}

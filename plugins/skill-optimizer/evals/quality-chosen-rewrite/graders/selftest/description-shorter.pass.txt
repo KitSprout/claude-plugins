@@ -1,0 +1,4 @@
+---
+name: weekly-report
+description: Use when the user asks for a weekly report, status update or sprint summary about recent work. Collects the week's work and writes a one-page Markdown report: done, blocked, next week.
+---
