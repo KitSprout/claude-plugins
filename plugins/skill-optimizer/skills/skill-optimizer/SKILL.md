@@ -17,11 +17,12 @@ The rules to check against (the subagent reads all three; read one yourself when
 Track these steps and finish each before the next:
 1. Read the target.
 2. Static checks.
-3. Independent evaluation.
-4. Check the findings and let the user decide.
-5. Rewrite.
-6. Measure, only if the user agrees to the cost.
-7. Report.
+3. Apply the items the user has already decided, if any.
+4. Independent evaluation.
+5. Check the findings and let the user decide.
+6. Rewrite with the other items the user chose.
+7. Measure, only if the user agrees to the cost.
+8. Report.
 
 ## 1. Read the target
 
@@ -35,9 +36,13 @@ Track these steps and finish each before the next:
 
 Run the free checks in `${CLAUDE_SKILL_DIR}/references/testing.md` section 1 and keep the numbers (lines, bytes, description characters) as the baseline.
 
-## 3. Independent evaluation
+## 3. Apply already-decided items
 
-Run this step even when the user has already chosen an item; the evaluation may find more.
+Only when step 1 found items the user said they have decided: apply them now, by the rules in step 6, and show the diff with sizes before and after. Where several wordings fit, pick one. Do not ask about these items; after the evaluation, change them again only if the user asks.
+
+## 4. Independent evaluation
+
+Run this step even when step 3 applied items; the evaluation may find more. Tell the subagent which items were applied and that the files show them applied; for those, ask whether the applied version breaks a rule or a recorded decision, not for other wordings.
 
 Start one fresh subagent of type `general-purpose`, with the `model` parameter set explicitly (the session's model family unless the user chose another). Give it:
 - the absolute paths of the target's files and of the three reference files above;
@@ -51,27 +56,27 @@ Ask it to return, in English: each finding with the rule it breaks (reference fi
 
 If no subagent can be started, say so, and ask the user whether to evaluate in this session instead, marked as not independent.
 
-## 4. Check the findings and let the user decide
+## 5. Check the findings and let the user decide
 
 - Check each factual claim of the subagent at the source before passing it on; drop or correct what does not hold, and say so.
 - Flag any option that reverses a recorded decision or brings back a measured regression, citing it.
 - Merge its findings with the static-check results. Present them grouped by impact, each with its options and your recommendation, and a challenge to that recommendation.
 - What only the user can judge (style, what the skill should do) is a question, not a finding.
-- Items the user had already chosen count as chosen: do not ask about them again, and where several wordings fit, pick one (it shows in the diff).
-- End by asking which of the other items to apply, and stop until the user answers. With only chosen items left, go on to step 5.
+- A finding against an item applied in step 3 is reported with the option to revert it; do not revert on your own.
+- End by asking which of the other items to apply, and stop until the user answers. If step 3 applied items and the user asked for a measurement, give its cost estimate in the same message. With no other items left, go on to step 7.
 
-## 5. Rewrite
+## 6. Rewrite
 
 - Apply only the items the user chose. Keep the skill's name and folder.
 - The description stays as short as still says when to use the skill and what it covers; its length limit is a ceiling, not a target.
 - Show the change as a diff, with sizes before and after.
 
-## 6. Measure
+## 7. Measure
 
 - Propose a measurement when a change can affect triggering or behaviour, or when the repository's rules require one for any change; say which.
 - Before any run that calls a model (`claude -p`, `claude plugin eval`), give the estimated cost and wait for a yes (method in `${CLAUDE_SKILL_DIR}/references/testing.md` section 4).
 
-## 7. Report
+## 8. Report
 
 What changed, sizes before and after, what was measured and under which conditions, what remains untested, and any rule in the references that this run showed to be wrong or outdated.
 
