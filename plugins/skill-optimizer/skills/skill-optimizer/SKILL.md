@@ -57,7 +57,8 @@ If no subagent can be started, say so, and ask the user whether to evaluate in t
 - Flag any option that reverses a recorded decision or brings back a measured regression, citing it.
 - Merge its findings with the static-check results. Present them grouped by impact, each with its options and your recommendation, and a challenge to that recommendation.
 - What only the user can judge (style, what the skill should do) is a question, not a finding.
-- End by asking which items to apply, and stop until the user answers.
+- Items the user had already chosen count as chosen: do not ask about them again, and where several wordings fit, pick one (it shows in the diff).
+- End by asking which of the other items to apply, and stop until the user answers. With only chosen items left, go on to step 5.
 
 ## 5. Rewrite
 
