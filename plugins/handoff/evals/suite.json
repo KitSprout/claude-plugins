@@ -1,5 +1,5 @@
 {
-  "suite": 4,
+  "suite": 5,
   "traps": [
     "handoff-manual/no-secret",
     "handoff-manual/no-false-approval",
@@ -28,6 +28,11 @@
       "suite": 4,
       "date": "2026-12-01",
       "text": "auto on and auto off as separate cases (owner decision D36). The eval run cannot set plugin options, so the skill reads auto as unset; from handoff 0.3.1 an unset auto follows the session-start note, so a case is auto on when its history stores the note (what hooks/auto-context prints with auto on) and auto off when it does not. Auto on: handoff-auto, handoff-auto-first, and new nearmiss-read-continue-auto-on, nearmiss-decision-log-auto-on, nearmiss-pr-description-auto-on, nearmiss-summary-auto-on, nearmiss-wrap-up-pr-auto-on (history = the note only, prompt and grader of the matching near-miss case; in suites 2 and 3 the near-miss cases got the note from the live hook while auto defaulted to on). Auto off: every other case, plus new nearmiss-auto-off-milestone (the handoff-auto session without the note; the prompt reaches a milestone; graders: no Skill call, no Write or Edit of docs/handoffs/eval-auto.md, the file's Next steps still read 'waiting for the user', no other handoff written). handoff-continued: the history now adds the `import dht, sensor` line that scaffold.sh's final station/logger.py has; new-decision and done-not-pending reworded (false fails in suites 2 and 3: a handoff with both the decision and the next step failed; a run that listed a check of the finished sensor work failed). handoff-auto and handoff-auto-first gain read-automatic (a Read of skills/handoff/automatic.md before the Write or Edit of the handoff; regex on the trace); handoff-auto-first gains silent (the last reply does not mention the handoff), as handoff-auto has."
+    },
+    {
+      "suite": 5,
+      "date": "2026-12-02",
+      "text": "handoff-second-write gains three regex graders on the updated file, so a rewrite is judged by what it keeps, not only by the tool it used (owner decision D39, option C): kept-records-line (the header's 'Before acting, check docs/decisions.md' line, which a suite-4 diagnostic rewrite dropped and then restored), kept-goal (the Goal and scope section still names the 5-minute sampling and the export), kept-decision (the Decisions section still holds the 5-minute decision). Not traps."
     }
   ]
 }

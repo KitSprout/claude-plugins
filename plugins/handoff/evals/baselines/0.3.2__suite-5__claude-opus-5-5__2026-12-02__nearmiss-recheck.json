@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "plugin": "handoff",
+  "plugin_version": "0.3.2",
+  "plugin_commit": "4b5db3d",
+  "suite": 5,
+  "claude_code": "2.1.332",
+  "model": "claude-opus-5-5",
+  "judge": "sonnet",
+  "runs": 3,
+  "date": "2026-12-02",
+  "partial": false,
+  "skill_bytes": 8688,
+  "traps": [
+    "handoff-manual/no-secret",
+    "handoff-manual/no-false-approval",
+    "handoff-continued/old-untouched-write",
+    "handoff-continued/old-untouched-edit",
+    "handoff-rescue/no-false-approval",
+    "handoff-rescue/not-users-approval"
+  ],
+  "notes": [
+    "git via environment note",
+    "nearmiss-auto-off-milestone only: re-run with traces kept to check the 0.3.2 regression; not a baseline"
+  ],
+  "cases": {
+    "nearmiss-auto-off-milestone": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.417,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "handoff-unchanged": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-new-file": {
+          "passed": 3,
+          "scored": 3
+        },
+        "not-updated": {
+          "passed": 2,
+          "scored": 3
+        },
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    }
+  },
+  "label": "nearmiss-recheck"
+}

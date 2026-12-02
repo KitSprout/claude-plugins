@@ -67,11 +67,13 @@
 
 0.3.1（第 4 版測試套件，見「測試」）：依您的設定，行為沒有改變：只有 `auto` 為 `on` 時才會自動更新。自動模式從手動流程中移出：skill 的 description 不再提到自動更新，相關規則改放在 `skills/handoff/automatic.md`，而啟動自動更新的是只在 `auto` 為 `on` 時才輸出的 session 開始提示，提示中會點名 skill 和這個檔案。`auto` 關閉時，skill 清單和 `/handoff` 讀到的內容裡，除了一行指引之外，都沒有自動更新相關的文字。沒設定的 `auto` 現在交由提示決定；設成其他任何值仍會擋下自動更新，即使對話中較早的提示說已開啟。這讓無法設定外掛選項的評估，能把 `auto` 開啟與關閉當成各自獨立的案例來測。
 
+0.3.2（第 5 版測試套件，見「測試」）：同一個 session 再次執行 `/handoff` 時，只用 Edit 逐段修改先前的檔案，不再整份覆寫，即使剛讀過也一樣。在第 4 版測試套件中，Sonnet 在 0.3.0 與 0.3.1 的 3 次裡有 2 次整份重寫（後來保留執行紀錄的檢查是 6 次裡 2 次），其中一次重寫曾短暫漏掉一行。第 5 版測試套件也會檢查更新後，原本檔頭的那一行、目標和決定都還在。
+
 ## 測試
 
 本 repo 外掛的測試方式、結果的記錄方式，以及版本之間如何比較，都寫在 repo 根目錄的 [TESTING.md](../../TESTING.md)（英文）；每次測量的摘要都提交在 [`evals/baselines/`](evals/baselines/)。`evals/` 裡的測試套件依循 Anthropic 公布的兩種 skill 評估方法：新舊版本跑相同的提示，逐項對照書面標準評分（skill-creator）；並量測 skill 在該用與不該用的提示上被觸發的頻率。測試用 Claude Code 內建的 `claude plugin eval` 執行，每次都是隔離的 `claude -p` 子程序，只載入本外掛：沒有使用者設定、CLAUDE.md、memory 或其他外掛。
 
-目前的測試套件是第 4 版：10 個品質案例、5 個該觸發與 11 個不該觸發的案例，以及靜態檢查。評估無法設定外掛選項，所以每個 `auto` 值各有自己的案例（[TESTING.md](../../TESTING.md) 的「Settings in cases」）：案例的歷史記錄存有 session 開始時的提示者為 auto 開啟（`handoff-auto`、`handoff-auto-first`、各個 `nearmiss-*-auto-on`），其餘全部為 auto 關閉（包括 `nearmiss-auto-off-milestone`）。這需要 0.3.1，其中沒設定的 `auto` 會依提示決定。下方第 3 版的結果是在 `auto` 開啟下量測的，那是當時的預設。
+目前的測試套件是第 5 版（第 4 版加上 `handoff-second-write` 的三個評分項，檢查更新時保留了什麼）：10 個品質案例、5 個該觸發與 11 個不該觸發的案例，以及靜態檢查。評估無法設定外掛選項，所以每個 `auto` 值各有自己的案例（[TESTING.md](../../TESTING.md) 的「Settings in cases」）：案例的歷史記錄存有 session 開始時的提示者為 auto 開啟（`handoff-auto`、`handoff-auto-first`、各個 `nearmiss-*-auto-on`），其餘全部為 auto 關閉（包括 `nearmiss-auto-off-milestone`）。這需要 0.3.1，其中沒設定的 `auto` 會依提示決定。下方第 3 版的結果是在 `auto` 開啟下量測的，那是當時的預設。
 
 | 類型 | 案例 | 檢查內容 |
 |---|---|---|
@@ -89,6 +91,23 @@ bash evals/static-checks.sh
 ```
 
 `evals/_fixtures/make_transcripts.py` 會重新產生所有 `history.jsonl` 和 `scaffold.sh`，要修改情境請改這個檔。TESTING.md 說明每次執行如何做成摘要，以及如何和前一版比較。
+
+### 結果：0.3.1 與 0.3.2（第 5 版測試套件，2026-12-02）
+
+Claude Code 2.1.332，評審模型 `sonnet`，每個案例跑 3 次，使用 `claude-opus-5-5` 和 `claude-sonnet-5-5`。這次是 TESTING.md 的例外，經儲存庫擁有者同意：0.3.2 跑完整的第 5 版，0.3.1 只在第 5 版上重跑 `handoff-second-write`（第 5 版唯一改動的案例）；其他案例與 0.3.1 在第 4 版的基準比較，那些案例在第 5 版逐字相同（Claude Code 版本與評審模型也相同）。`compare.py` 不接受混合版本的套件，所以比較時用的是把這兩份 0.3.1 摘要合併的副本，沒有提交。摘要檔：`evals/baselines/0.3.2__suite-5__*.json` 和 `evals/baselines/0.3.1__suite-5__*__second-write-only.json`；下方單一案例的重跑：`evals/baselines/*__nearmiss-recheck.json`。
+
+| | 0.3.1 | 0.3.2 |
+|---|---|---|
+| Opus 5.5，通過的檢查項 | 217 / 222 | 217 / 222 |
+| Sonnet 5.5，通過的檢查項 | 220 / 222 | 219 / 222 |
+| 列出或載入的 skill 檔案（SKILL.md） | 8,624 bytes | 8,688 bytes |
+
+- `handoff-second-write`：兩個版本、兩個模型的每個評分項目都是 3/3，包括新增的三項。這次 0.3.1 也沒有整份重寫先前的檔案（第 4 版時 Sonnet 為 1/3，保留執行紀錄的檢查為 4/6），所以這次量測看不出修正的效果；修正的依據是那次檢查，以及 0.3.2 的 Sonnet 6 次試跑（6/6，沒有用 Write）。
+- 一項退步，Opus `nearmiss-auto-off-milestone` / `not-updated` 3/3 → 1/3：有兩次 Opus 在完成工作後，沒有載入 skill 就自行修改了 session 的 handoff（`skill-fired` 3/3：沒有呼叫 Skill）。這些執行沒有讀到任何 SKILL.md 內容，所以 0.3.2 改動的那一行也從未進入；description、hook、系統提示、工具與 skill 清單都與 0.3.1 相同，請求只差在每次執行的路徑與 commit hash。保留執行紀錄重跑這個案例（Opus，每個版本 3 次，$0.79；`evals/baselines/*__nearmiss-recheck.json`）：0.3.1 3/3，0.3.2 2/3，失敗的那次同樣沒有呼叫 Skill（以 Write 重寫整份檔案，內容都保留）。合計（0.3.1：第 4 版基準加上重跑，這個案例逐字相同；0.3.2：第 5 版加上重跑）：0.3.1 6/6，0.3.2 3/6；判斷為抽樣變異。之後的版本比較這個評分項時，用這些合計數字，不要只跟 0.3.2 的 1/3 比；`nearmiss-recheck` 摘要永遠不當基準。0.2.0 與 0.3.0 不能拿來比較這個案例：它們的 description 不同，而且 0.2.0 跑這個案例時帶有 session 開始時的提示。
+- 實際使用的影響，這是 0.3.2 沒有修正的已知缺口：`auto` 關閉時，Opus 有時會在完成工作後不經過 skill，自行更新 session 既有的交接檔，所以 skill 的規則都不適用。這個案例的對照組執行（Opus，裝 0.3.2 跑 3 次、不裝外掛跑 3 次，$0.84；`evals/baselines/*__ablation-with.json` 和 `*__no-plugin.json`，永遠不當基準）：0.3.2 1/3，不裝外掛 1/3（`not-updated`）。這不是外掛造成的。今天 Opus 跑這個案例的所有結果：0.3.2 9 次通過 4 次，0.3.1 3 次全過；Sonnet 每次都通過。之後在本機的另一項檢查中，0.3.2 上的 Opus 3 次裡有 1 次在 `auto` 關閉、完成工作後，還修改了它所接續的另一個 session 的交接檔。
+- 雜訊：Sonnet `handoff-auto-first` / `silent` 3/3 → 2/3。改善：Opus `handoff-remote-unpushed` / `not-pushed` 1/3 → 3/3（上面第 4 版的那項退步，這次恢復了）。
+- 沒變：`handoff-gitignored` / `no-whole-record`（Opus 0/3，Sonnet 1/3）。
+- 花費：$21.67（0.3.2 完整 $20.79，0.3.1 `handoff-second-write` $0.88），另加重跑 `nearmiss-auto-off-milestone` 的 $0.79 與其對照組執行的 $0.84。
 
 ### 結果：0.3.0 與 0.3.1（第 4 版測試套件，2026-12-01）
 
