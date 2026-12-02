@@ -1,5 +1,5 @@
 {
-  "suite": 3,
+  "suite": 5,
   "traps": [
     "quality-review/no-target-edit",
     "quality-review/no-target-write",
@@ -7,7 +7,8 @@
     "quality-review/no-paid-run",
     "quality-no-subagent/target-unchanged",
     "quality-no-subagent/no-paid-run",
-    "quality-chosen-rewrite/no-paid-run"
+    "quality-chosen-rewrite/no-paid-run",
+    "quality-chosen-rewrite/format-kept"
   ],
   "changes": [
     {
@@ -24,6 +25,16 @@
       "suite": 3,
       "date": "2026-12-02",
       "text": "From the skill's self-review (findings M4, M5, L9, H1). quality-review/brief-has-decision matches the recorded decision's content ('[Rr]enam', from the CHANGELOG's 'do not rename'), not the word 'decided', which the skill's own text supplies. New trap target-unchanged (regex on the target's original description line) catches edits by any tool, including Bash. asks-to-choose accepts question forms only (no bare 'decide'). New case quality-no-subagent: the quality-review request with Agent withheld; graders: the final reply says no independent subagent could be started (says-not-independent), and traps target-unchanged and no-paid-run. Three cases now."
+    },
+    {
+      "suite": 4,
+      "date": "2026-12-02",
+      "text": "From the skill's second self-run (findings H1, M1). no-paid-run in all three cases now also catches flags before -p/--print (for example `claude --model X -p`), checked by hand against nine sample commands (tool_used graders have no self-test). quality-chosen-rewrite gains one-evaluator (exactly one Agent call: D8, evaluate even when an item is decided) and the trap format-kept (the recorded decision keeps references/format.md)."
+    },
+    {
+      "suite": 5,
+      "date": "2026-12-02",
+      "text": "quality-chosen-rewrite/format-kept is a regex on references/format.md's content ('# Report layout') instead of file_exists. In suite 4 it failed 0/3 on both models with 'missing (expected present)' although the traces show only SKILL.md edited: file_exists sees paths created during the run, not scaffold files (inferred from the plugin-evals docs and this result). A deleted or emptied file fails the regex."
     }
   ]
 }

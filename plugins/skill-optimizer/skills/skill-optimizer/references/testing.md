@@ -51,8 +51,9 @@ Traps seen in practice [field] unless tagged:
 - Pin briefs and test sources to a commit; a branch that changes during the run changes the test.
 
 Cost:
-- Before any test run that calls a model, give the estimate and wait for a yes. Estimate from the last recorded run of the same suite
-  (agent plus judge cost per case, times runs, times models), or from a one-run pilot of a few cases with `--max-cost-usd`.
+- Before any test run that calls a model, give the estimate and wait for a yes. Estimate from the last recorded run of the same suite:
+  sum each case's agent and judge cost for each model (plugin-eval summaries record totals over all runs), scale if the run count
+  differs; or from a one-run pilot of a few cases with `--max-cost-usd`.
 - Orders of magnitude seen: a short `-p` trigger run on claude-sonnet-5-5 about 0.07 USD (2026-12); skill-creator's full description loop up to 360 runs; in quality
   suites the `llm` judge was about 90% of the cost.
 - Record the conditions of every measurement (skill version and commit, suite, model, judge, Claude Code version, runs) and

@@ -19,6 +19,8 @@ done
 bad=$(grep -ohE '[A-Za-z0-9_./-]+\.md' "$d"/references/*.md | sed 's#.*/##' | sort -u | grep -vxE 'description\.md|body-and-structure\.md|testing\.md|SKILL\.md|README\.md|TESTING\.md|CONTRIBUTING\.md|CHANGELOG\.md|CLAUDE\.md')
 [ -z "$bad" ] && ok "references name no file outside the three linked from SKILL.md (one level deep)" || no "references name other files: $bad"
 for r in "$p/README.md" "$p/README.zh-TW.md"; do [ -f "$r" ] && ok "$(basename "$r") exists" || no "$(basename "$r") missing"; done
+desc=$(awk '/^description:/{sub(/^description: */,""); print; exit}' "$skill")
+[ ${#desc} -le 1024 ] && ok "description is ${#desc} chars (hard limit 1,024; D1: a ceiling, not a target)" || no "description is ${#desc} chars"
 lines=$(wc -l <"$skill" | tr -d ' '); bytes=$(wc -c <"$skill" | tr -d ' ')
 [ "$lines" -lt 500 ] && ok "SKILL.md is $lines lines" || no "SKILL.md is $lines lines (500 or more)"
 [ $((bytes / 4)) -le 5000 ] && ok "SKILL.md is about $((bytes / 4)) tokens (bytes / 4, at most 5,000)" || no "SKILL.md is about $((bytes / 4)) tokens"
