@@ -1,6 +1,6 @@
 {
   "name": "debate",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Run a subagent debate or multi-reviewer challenge when asked in words or with /debate:debate, at a preset (low, medium, high, max; medium by default) with adjustable settings; every role's model is set explicitly, the brief is sourced, a judge verifies, and time and usage are measured",
   "author": {
     "name": "KitSprout",

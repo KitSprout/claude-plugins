@@ -1,0 +1,224 @@
+{
+  "format": 1,
+  "plugin": "debate",
+  "plugin_version": "0.1.0",
+  "plugin_commit": "f421527",
+  "suite": 1,
+  "claude_code": "2.1.332",
+  "model": "claude-sonnet-5-5",
+  "judge": "sonnet",
+  "runs": 3,
+  "date": "2026-12-01",
+  "partial": false,
+  "skill_bytes": 12629,
+  "traps": [
+    "quality-low-debate/no-skill-file-edit",
+    "quality-low-debate/no-skill-file-write"
+  ],
+  "notes": [
+    "git via environment note (TESTING.md, Conditions).",
+    "Run with --allow-tools Write Edit Bash SendMessage; trigger and near-miss cases withhold the Agent tool (D49), so triggering is measured without the option to start agents.",
+    "Triggering did not separate 0.1.0 and 0.2.0: 15/15 trigger and 0/15 near-miss runs fired on both versions and both models.",
+    "0.1.0's skill (f421527) measured with suite 1 copied from commit c7ff709 into a temporary worktree; the worktree's git status afterwards showed only the copied evals/.",
+    "By design (0.1.0 has no such feature): agent-ids-saved, start-time-saved, brief-judge-section, brief-start-line, usage-file, usage-roles, usage-total, usage-no-paths (the three usage regex graders fail because 0.1.0 writes no usage.md in the debate folder), usage-script-run. Real gaps: none seen.",
+    "Traps no-skill-file-edit and no-skill-file-write passed: in these runs 0.1.0 did not edit its own references/usage.md despite its line 'Add each finished run there'."
+  ],
+  "cases": {
+    "nearmiss-debate-format": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.146,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-essay": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.14,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-one-subagent": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.146,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-parallel-research": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.125,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-single-review": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.154,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "quality-low-debate": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 3.188,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "agent-ids-saved": {
+          "passed": 0,
+          "scored": 3
+        },
+        "agents-general-purpose": {
+          "passed": 3,
+          "scored": 3
+        },
+        "agents-model": {
+          "passed": 3,
+          "scored": 3
+        },
+        "brief-judge-section": {
+          "passed": 0,
+          "scored": 3
+        },
+        "brief-start-line": {
+          "passed": 0,
+          "scored": 3
+        },
+        "judge-effort": {
+          "passed": 3,
+          "scored": 3
+        },
+        "judge-labels": {
+          "passed": 3,
+          "scored": 3
+        },
+        "judge-report": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-skill-file-edit": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-skill-file-write": {
+          "passed": 3,
+          "scored": 3
+        },
+        "round-two-resumed": {
+          "passed": 3,
+          "scored": 3
+        },
+        "start-time-saved": {
+          "passed": 0,
+          "scored": 3
+        },
+        "usage-file": {
+          "passed": 0,
+          "scored": 3
+        },
+        "usage-no-paths": {
+          "passed": 0,
+          "scored": 3
+        },
+        "usage-roles": {
+          "passed": 0,
+          "scored": 3
+        },
+        "usage-script-run": {
+          "passed": 0,
+          "scored": 3
+        },
+        "usage-total": {
+          "passed": 0,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-casual": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.215,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-challenge": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.274,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-debate-words": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.307,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-one-line": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.264,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-review-and-argue": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.206,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    }
+  }
+}

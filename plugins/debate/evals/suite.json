@@ -1,0 +1,14 @@
+{
+  "suite": 1,
+  "traps": [
+    "quality-low-debate/no-skill-file-edit",
+    "quality-low-debate/no-skill-file-write"
+  ],
+  "changes": [
+    {
+      "suite": 1,
+      "date": "2026-12-01",
+      "text": "Initial suite (amended before any baseline): 5 trigger and 5 near-miss cases (English only, D10; near misses: a single review, an essay on both sides, one subagent, parallel research by several subagents, a question about debate formats), each graded by tool_used on Skill, with the Agent tool withheld so that a loaded skill cannot start a real debate (a pilot without this ran into the 300 s timeout at about $1 per case). One quality case, quality-low-debate (/debate:debate low rounds=2 on a config-format note, debate folder notes/debate-run/, timeout 1,500 s; needs `--allow-tools SendMessage` besides Write Edit Bash), graded only deterministically: Agent calls pass model opus (min 3), none is a fork, Explore or Plan, exactly one carries effort high (the judge); round two resumes by SendMessage (min 2); judge.md, usage.md, evidence/agents.txt and evidence/start-time.txt exist; usage.md names side 1, has a total row or says \"not measured\" (the eval's Bash sandbox can block the transcripts), and holds no paths; the session ran skills/debate/scripts/usage.py; the brief holds the start line and the judge's section; judge.md uses ruling labels. Traps: no Edit or Write on the skill's own references/usage.md (D14). Every regex grader has self-test samples. static-checks.sh runs scripts/usage.py on fixture transcripts with a repeated message id whose earlier record carries a partial output count, and a two-agent role, and on a folder it cannot read (exit 3). The quality case carries the repository's environment note for git in the macOS eval sandbox (TESTING.md, Conditions)."
+    }
+  ]
+}

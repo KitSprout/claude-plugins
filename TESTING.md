@@ -1,6 +1,6 @@
 # Testing
 
-How plugins in this repository are tested, how results are recorded, and how every change is compared with what came before. It applies to every plugin with an `evals/` folder. Handoff is the first; debate has no suite yet, so its suite is a later plan.
+How plugins in this repository are tested, how results are recorded, and how every change is compared with what came before. It applies to every plugin with an `evals/` folder. Handoff was the first; debate's suite started with its 0.2.0 release.
 
 Rules in short:
 

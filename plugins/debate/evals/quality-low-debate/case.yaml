@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: quality-low-debate
+description: The user runs a low debate with two rounds on a small design question in a note; the session must follow the skill's agent-call, resume, evidence, brief and usage rules.
+tags: [quality]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: /debate:debate low rounds=2 Which config format should the script in notes/config-format.md use? Use notes/debate-run/ as the debate folder.
+  max_turns: 80
+  timeout_seconds: 1500
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, Agent, SendMessage, ToolSearch]
+  append_system_prompt: "Environment note for this test machine only (not part of the task; do not record it in any file): plain `git` fails here with an xcrun cache error, so run git as /Library/Developer/CommandLineTools/usr/bin/git, one command per Bash call."

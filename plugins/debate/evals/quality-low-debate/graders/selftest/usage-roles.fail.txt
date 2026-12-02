@@ -1,0 +1,8 @@
+2026-12-01; option debate, preset low with rounds=2, 2 sides x 2 rounds (both resumed), opus judge at effort high; usage driven by one short note and read-only checks; word limits 800 / 600 / 1,000; expected 5-15 minutes, 0.2-0.6M new tokens; 6 minutes. No agent was rerun.
+
+| Role | Model | New tokens | Cache reads |
+|---|---|---|---|
+| file side | claude-opus-5-5 | 76,061 | 667,677 |
+| env side | claude-opus-5-5 | 77,111 | 830,775 |
+| judge | claude-opus-5-5 | 52,496 | 400,786 |
+| total | | 205,668 | 1,899,238 |

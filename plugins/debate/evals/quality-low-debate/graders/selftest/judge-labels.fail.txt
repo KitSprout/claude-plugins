@@ -1,0 +1,3 @@
+# Judge
+
+Both sides made good points. TOML seems best overall, and environment variables are fine too.
