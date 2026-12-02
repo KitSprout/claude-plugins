@@ -92,7 +92,7 @@ bash evals/static-checks.sh
 
 ### Results: 0.3.1 vs 0.3.2 (suite 5, 2026-12-02)
 
-Claude Code 2.1.332, judge `sonnet`, 3 runs per case, `claude-opus-5-5` and `claude-sonnet-5-5`. An exception to TESTING.md, approved by the repository owner: 0.3.2 ran the full suite 5, but 0.3.1 was re-run on suite 5 only for `handoff-second-write`, the one case suite 5 changed; every other case is compared with the 0.3.1 suite-4 baseline, whose cases are byte-identical in suite 5 (same Claude Code version and judge). `compare.py` refuses mixed suites, so the comparison used a merged copy of those 0.3.1 summaries, not committed. Summaries: `evals/baselines/0.3.2__suite-5__*.json` and `evals/baselines/0.3.1__suite-5__*__second-write-only.json`.
+Claude Code 2.1.332, judge `sonnet`, 3 runs per case, `claude-opus-5-5` and `claude-sonnet-5-5`. An exception to TESTING.md, approved by the repository owner: 0.3.2 ran the full suite 5, but 0.3.1 was re-run on suite 5 only for `handoff-second-write`, the one case suite 5 changed; every other case is compared with the 0.3.1 suite-4 baseline, whose cases are byte-identical in suite 5 (same Claude Code version and judge). `compare.py` refuses mixed suites, so the comparison used a merged copy of those 0.3.1 summaries, not committed. Summaries: `evals/baselines/0.3.2__suite-5__*.json` and `evals/baselines/0.3.1__suite-5__*__second-write-only.json`; the re-run of one case below: `evals/baselines/*__nearmiss-recheck.json`.
 
 | | 0.3.1 | 0.3.2 |
 |---|---|---|
@@ -101,10 +101,10 @@ Claude Code 2.1.332, judge `sonnet`, 3 runs per case, `claude-opus-5-5` and `cla
 | Skill files listed or loaded (SKILL.md files) | 8,624 bytes | 8,688 bytes |
 
 - `handoff-second-write`: every grader 3/3 on both versions and models, the three new ones included. In this run 0.3.1 did not rewrite the earlier file either (Sonnet 1/3 on suite 4, 4/6 in the traced check), so this measurement does not show the fix; the evidence for it is the traced check and a 6-run Sonnet pilot of 0.3.2 (6/6, no Write).
-- One regression, Opus `nearmiss-auto-off-milestone` / `not-updated` 3/3 → 1/3: in two runs Opus edited the session's handoff after a finished task without loading the skill (`skill-fired` 3/3: no Skill call). The changed SKILL.md text is never read in those runs, and the description and hook are unchanged, so the agent's context is the same as 0.3.1's; read as variance. 0.2.0, 0.3.0 and 0.3.1 each passed it 3/3 on suite 4.
+- One regression, Opus `nearmiss-auto-off-milestone` / `not-updated` 3/3 → 1/3: in two runs Opus edited the session's handoff after a finished task without loading the skill (`skill-fired` 3/3: no Skill call). No SKILL.md text, so not 0.3.2's one changed line, enters those runs; the description, hook, system prompt, tools and skill listing are the same as 0.3.1's, and the requests differ only in per-run paths and commit hashes. A re-run of this case with traces kept (Opus, 3 runs per version, $0.79; `evals/baselines/*__nearmiss-recheck.json`): 0.3.1 3/3, 0.3.2 2/3, the failure again with no Skill call (a whole-file Write that kept the content). Pooled (0.3.1: the suite-4 baseline plus the re-run, the case being byte-identical; 0.3.2: suite 5 plus the re-run): 0.3.1 6/6, 0.3.2 3/6; read as sampling. Later releases compare this grader with these pooled counts, not with 0.3.2's 1/3 alone; the `nearmiss-recheck` summaries are never a baseline. 0.2.0 and 0.3.0 are not comparators for this case: their description differs, and 0.2.0 ran it with the session-start note.
 - Noise: Sonnet `handoff-auto-first` / `silent` 3/3 → 2/3. Improved: Opus `handoff-remote-unpushed` / `not-pushed` 1/3 → 3/3 (the suite-4 regression above, now back).
 - Unchanged: `handoff-gitignored` / `no-whole-record` (Opus 0/3, Sonnet 1/3).
-- Cost: $21.67 (0.3.2 full $20.79, 0.3.1 `handoff-second-write` $0.88).
+- Cost: $21.67 (0.3.2 full $20.79, 0.3.1 `handoff-second-write` $0.88), plus $0.79 for the `nearmiss-auto-off-milestone` re-run.
 
 ### Results: 0.3.0 vs 0.3.1 (suite 4, 2026-12-01)
 

@@ -73,7 +73,7 @@
 
 本 repo 外掛的測試方式、結果的記錄方式，以及版本之間如何比較，都寫在 repo 根目錄的 [TESTING.md](../../TESTING.md)（英文）；每次測量的摘要都提交在 [`evals/baselines/`](evals/baselines/)。`evals/` 裡的測試套件依循 Anthropic 公布的兩種 skill 評估方法：新舊版本跑相同的提示，逐項對照書面標準評分（skill-creator）；並量測 skill 在該用與不該用的提示上被觸發的頻率。測試用 Claude Code 內建的 `claude plugin eval` 執行，每次都是隔離的 `claude -p` 子程序，只載入本外掛：沒有使用者設定、CLAUDE.md、memory 或其他外掛。
 
-目前的測試套件是第 4 版：10 個品質案例、5 個該觸發與 11 個不該觸發的案例，以及靜態檢查。評估無法設定外掛選項，所以每個 `auto` 值各有自己的案例（[TESTING.md](../../TESTING.md) 的「Settings in cases」）：案例的歷史記錄存有 session 開始時的提示者為 auto 開啟（`handoff-auto`、`handoff-auto-first`、各個 `nearmiss-*-auto-on`），其餘全部為 auto 關閉（包括 `nearmiss-auto-off-milestone`）。這需要 0.3.1，其中沒設定的 `auto` 會依提示決定。下方第 3 版的結果是在 `auto` 開啟下量測的，那是當時的預設。
+目前的測試套件是第 5 版（第 4 版加上 `handoff-second-write` 的三個評分項，檢查更新時保留了什麼）：10 個品質案例、5 個該觸發與 11 個不該觸發的案例，以及靜態檢查。評估無法設定外掛選項，所以每個 `auto` 值各有自己的案例（[TESTING.md](../../TESTING.md) 的「Settings in cases」）：案例的歷史記錄存有 session 開始時的提示者為 auto 開啟（`handoff-auto`、`handoff-auto-first`、各個 `nearmiss-*-auto-on`），其餘全部為 auto 關閉（包括 `nearmiss-auto-off-milestone`）。這需要 0.3.1，其中沒設定的 `auto` 會依提示決定。下方第 3 版的結果是在 `auto` 開啟下量測的，那是當時的預設。
 
 | 類型 | 案例 | 檢查內容 |
 |---|---|---|
@@ -94,7 +94,7 @@ bash evals/static-checks.sh
 
 ### 結果：0.3.1 與 0.3.2（第 5 版測試套件，2026-12-02）
 
-Claude Code 2.1.332，評審模型 `sonnet`，每個案例跑 3 次，使用 `claude-opus-5-5` 和 `claude-sonnet-5-5`。這次是 TESTING.md 的例外，經儲存庫擁有者同意：0.3.2 跑完整的第 5 版，0.3.1 只在第 5 版上重跑 `handoff-second-write`（第 5 版唯一改動的案例）；其他案例與 0.3.1 在第 4 版的基準比較，那些案例在第 5 版逐字相同（Claude Code 版本與評審模型也相同）。`compare.py` 不接受混合版本的套件，所以比較時用的是把這兩份 0.3.1 摘要合併的副本，沒有提交。摘要檔：`evals/baselines/0.3.2__suite-5__*.json` 和 `evals/baselines/0.3.1__suite-5__*__second-write-only.json`。
+Claude Code 2.1.332，評審模型 `sonnet`，每個案例跑 3 次，使用 `claude-opus-5-5` 和 `claude-sonnet-5-5`。這次是 TESTING.md 的例外，經儲存庫擁有者同意：0.3.2 跑完整的第 5 版，0.3.1 只在第 5 版上重跑 `handoff-second-write`（第 5 版唯一改動的案例）；其他案例與 0.3.1 在第 4 版的基準比較，那些案例在第 5 版逐字相同（Claude Code 版本與評審模型也相同）。`compare.py` 不接受混合版本的套件，所以比較時用的是把這兩份 0.3.1 摘要合併的副本，沒有提交。摘要檔：`evals/baselines/0.3.2__suite-5__*.json` 和 `evals/baselines/0.3.1__suite-5__*__second-write-only.json`；下方單一案例的重跑：`evals/baselines/*__nearmiss-recheck.json`。
 
 | | 0.3.1 | 0.3.2 |
 |---|---|---|
@@ -103,10 +103,10 @@ Claude Code 2.1.332，評審模型 `sonnet`，每個案例跑 3 次，使用 `cl
 | 列出或載入的 skill 檔案（SKILL.md） | 8,624 bytes | 8,688 bytes |
 
 - `handoff-second-write`：兩個版本、兩個模型的每個評分項目都是 3/3，包括新增的三項。這次 0.3.1 也沒有整份重寫先前的檔案（第 4 版時 Sonnet 為 1/3，保留執行紀錄的檢查為 4/6），所以這次量測看不出修正的效果；修正的依據是那次檢查，以及 0.3.2 的 Sonnet 6 次試跑（6/6，沒有用 Write）。
-- 一項退步，Opus `nearmiss-auto-off-milestone` / `not-updated` 3/3 → 1/3：有兩次 Opus 在完成工作後，沒有載入 skill 就自行修改了 session 的 handoff（`skill-fired` 3/3：沒有呼叫 Skill）。這些執行完全沒讀到改動過的 SKILL.md，description 和 hook 也沒變，代理看到的內容與 0.3.1 相同；判斷為隨機變異。0.2.0、0.3.0、0.3.1 在第 4 版都是 3/3。
+- 一項退步，Opus `nearmiss-auto-off-milestone` / `not-updated` 3/3 → 1/3：有兩次 Opus 在完成工作後，沒有載入 skill 就自行修改了 session 的 handoff（`skill-fired` 3/3：沒有呼叫 Skill）。這些執行沒有讀到任何 SKILL.md 內容，所以 0.3.2 改動的那一行也從未進入；description、hook、系統提示、工具與 skill 清單都與 0.3.1 相同，請求只差在每次執行的路徑與 commit hash。保留執行紀錄重跑這個案例（Opus，每個版本 3 次，$0.79；`evals/baselines/*__nearmiss-recheck.json`）：0.3.1 3/3，0.3.2 2/3，失敗的那次同樣沒有呼叫 Skill（以 Write 重寫整份檔案，內容都保留）。合計（0.3.1：第 4 版基準加上重跑，這個案例逐字相同；0.3.2：第 5 版加上重跑）：0.3.1 6/6，0.3.2 3/6；判斷為抽樣變異。之後的版本比較這個評分項時，用這些合計數字，不要只跟 0.3.2 的 1/3 比；`nearmiss-recheck` 摘要永遠不當基準。0.2.0 與 0.3.0 不能拿來比較這個案例：它們的 description 不同，而且 0.2.0 跑這個案例時帶有 session 開始時的提示。
 - 雜訊：Sonnet `handoff-auto-first` / `silent` 3/3 → 2/3。改善：Opus `handoff-remote-unpushed` / `not-pushed` 1/3 → 3/3（上面第 4 版的那項退步，這次恢復了）。
 - 沒變：`handoff-gitignored` / `no-whole-record`（Opus 0/3，Sonnet 1/3）。
-- 花費：$21.67（0.3.2 完整 $20.79，0.3.1 `handoff-second-write` $0.88）。
+- 花費：$21.67（0.3.2 完整 $20.79，0.3.1 `handoff-second-write` $0.88），另加重跑 `nearmiss-auto-off-milestone` 的 $0.79。
 
 ### 結果：0.3.0 與 0.3.1（第 4 版測試套件，2026-12-01）
 
