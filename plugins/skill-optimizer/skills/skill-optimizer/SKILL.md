@@ -48,22 +48,22 @@ Start one fresh subagent of type `general-purpose`, with the `model` parameter s
 - the absolute paths of the target's files and of the three reference files above;
 - the user's goal and constraints from step 1, in their words;
 - the recorded decisions and measured regressions from step 1, as facts with their sources;
-- the static-check numbers.
+- the static-check numbers, taken after step 3's edits (with step 2's beside them when step 3 changed files).
 
 Do not give it your own findings, preferred fixes or the conversation's conclusions; a reviewer handed a hypothesis tends to confirm it.
 
 Ask it to return, in English: each finding with the rule it breaks (reference file and section), the evidence (file and line of the target), and for each finding that matters, at least two ways to fix it, including leaving it, with what each costs and how it could fail. It reads only: no edits, no file writes, no git commands that change anything.
 
-If no subagent can be started, say so, and ask the user whether to evaluate in this session instead, marked as not independent.
+If no subagent can be started, say so, and ask the user whether to evaluate in this session instead, marked as not independent. If they decline, go to step 5 with the static-check results only.
 
 ## 5. Check the findings and let the user decide
 
 - Check each factual claim of the subagent at the source before passing it on; drop or correct what does not hold, and say so.
-- Flag any option that reverses a recorded decision or brings back a measured regression, citing it.
+- Flag any option, or any item applied in step 3, that reverses a recorded decision or brings back a measured regression, citing it.
 - Merge its findings with the static-check results. Present them grouped by impact, each with its options and your recommendation, and a challenge to that recommendation.
 - What only the user can judge (style, what the skill should do) is a question, not a finding.
 - A finding against an item applied in step 3 is reported with the option to revert it; do not revert on your own.
-- End by asking which of the other items to apply, and stop until the user answers. If step 3 applied items and the user asked for a measurement, give its cost estimate in the same message. With no other items left, go on to step 7.
+- End by asking which of the other items to apply, and stop until the user answers. If step 3 applied items and the user asked for a measurement, give its cost estimate in the same message. With no other items left and no revert to decide, go on to step 7.
 
 ## 6. Rewrite
 
@@ -74,7 +74,7 @@ If no subagent can be started, say so, and ask the user whether to evaluate in t
 ## 7. Measure
 
 - Propose a measurement when a change can affect triggering or behaviour, or when the repository's rules require one for any change; say which.
-- Before any run that calls a model (`claude -p`, `claude plugin eval`), give the estimated cost and wait for a yes (method in `${CLAUDE_SKILL_DIR}/references/testing.md` section 4).
+- Before any run that calls a model (`claude -p`, `claude plugin eval`), give the estimated cost and wait for a yes (method in `${CLAUDE_SKILL_DIR}/references/testing.md` section 4). A yes covers the estimate it answered; items added since need a new estimate.
 
 ## 8. Report
 

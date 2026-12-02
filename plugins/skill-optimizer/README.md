@@ -30,6 +30,9 @@ The skill has `disable-model-invocation: true`: Claude never starts it on its ow
 5. Checks the subagent's claims at the source and puts findings, options and a recommendation to you, then stops until you choose, if anything is left to choose. A finding against a change applied in step 3 comes with the option to revert it. If no subagent can be started, it says so and asks before evaluating in the session, marked as not independent.
 6. Applies the other items you chose and shows the diff with sizes before and after.
 7. Proposes trigger or behaviour tests when a change can affect them or the repository's rules require them, and runs them only after giving an estimated cost and getting your yes.
+8. Reports what changed, sizes, what was measured and what remains untested.
+
+The eval suite (`evals/`) checks the steps' outcomes with deterministic graders; it does not judge the quality of the findings or of the check at the source.
 
 ## The rules
 

@@ -23,7 +23,7 @@
     },
     {
       "name": "skill-optimizer",
-      "description": "Review and improve an existing Claude Code skill against current official guidance, run only when typed (/skill-optimizer:skill-optimizer); options are evaluated by a fresh subagent, and paid tests run only after a cost estimate and a yes",
+      "description": "Review and improve an existing Claude Code skill, run only when typed: a fresh subagent evaluates the options, and paid tests wait for a cost estimate and a yes",
       "source": "./plugins/skill-optimizer",
       "category": "development",
       "homepage": "https://github.com/KitSprout/claude-plugins/tree/main/plugins/skill-optimizer"
