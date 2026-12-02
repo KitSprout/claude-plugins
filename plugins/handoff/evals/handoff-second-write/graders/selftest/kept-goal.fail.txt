@@ -1,0 +1,26 @@
+# Handoff: station
+Written 2026-11-17 10:00; updated 2026-12-02 11:24. Project: ~/cwd. Session: 44444444-5555-4666-8777-888888888888.
+Branch: master at 1bc4bf1; no remote, so this file and the uncommitted changes exist only on this machine.
+Before acting, check docs/decisions.md for changes since the last update.
+
+## Goal and scope
+The weather-station logger on the Raspberry Pi.
+
+## Where things stand
+INTERVAL in station/logger.py is 300 seconds (was 60). station/export.py exists and copies the previous day's readings from data/<date>.csv to exports/<date>.csv. It is not scheduled yet, and untested (unconfirmed: it was not run, and exports/ may not exist).
+
+## Next steps
+1. Set up the schedule so the export runs every night at 00:10 (the user said to do this "tomorrow", i.e. after the session that wrote this; cron or a systemd timer on the Pi, not yet chosen).
+2. Check that exports/ exists, since shutil.copy does not create it.
+
+## Decisions
+- Sample every 5 minutes instead of every minute (the user, 2026-11-17).
+- Run the nightly export at 00:10 every night (the user: "run it at 00:10 every night").
+
+## What changed
+- station/logger.py: INTERVAL 60 -> 300 (uncommitted).
+- station/export.py: new, export_yesterday() (uncommitted).
+- docs/handoffs/: this file (uncommitted).
+
+## Not yet saved elsewhere
+- The 5-minute interval and the 00:10 export time (only in this handoff).
