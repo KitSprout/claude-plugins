@@ -20,6 +20,13 @@
       "source": "./plugins/debate",
       "category": "productivity",
       "homepage": "https://github.com/KitSprout/claude-plugins/tree/main/plugins/debate"
+    },
+    {
+      "name": "skill-optimizer",
+      "description": "Review and improve an existing Claude Code skill against current official guidance, run only when typed (/skill-optimizer:skill-optimizer); options are evaluated by a fresh subagent, and paid tests run only after a cost estimate and a yes",
+      "source": "./plugins/skill-optimizer",
+      "category": "development",
+      "homepage": "https://github.com/KitSprout/claude-plugins/tree/main/plugins/skill-optimizer"
     }
   ]
 }

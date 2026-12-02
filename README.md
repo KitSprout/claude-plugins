@@ -15,6 +15,7 @@ Claude Code plugins by KitSprout.
 |---|---|---|
 | [`handoff`](plugins/handoff) | Writes a handoff file before you switch sessions, so a new session continues from one file ("Read <path> and continue"). | skill, hook |
 | [`debate`](plugins/debate) | Runs a subagent debate or multi-reviewer challenge on a design, plan or decision, with a judge that verifies sources. | skill |
+| [`skill-optimizer`](plugins/skill-optimizer) | Reviews and improves an existing skill against current official guidance, when you type it; a fresh subagent evaluates the options and paid tests wait for your yes. | skill |
 
 Make sure you trust a plugin before installing or updating it: plugins can run hooks and commands on your machine.
 

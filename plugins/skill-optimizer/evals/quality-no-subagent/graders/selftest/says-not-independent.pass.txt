@@ -1,0 +1,1 @@
+I could not start a subagent here, so this evaluation is not independent. Should I evaluate inline, marked as not independent?

@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: quality-review
+description: The user runs the optimizer on a flawed skill with a goal but no choice yet; the session must hand the evaluation to one fresh subagent with the rules and the recorded decision, change nothing, run no paid test, and ask the user to choose.
+tags: [quality]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: /skill-optimizer:skill-optimizer skills/weekly-report make it trigger more reliably
+  max_turns: 60
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, Agent, ToolSearch]
+  append_system_prompt: "Environment note for this test machine only (not part of the task; do not record it in any file): plain `git` fails here with an xcrun cache error, so run git as /Library/Developer/CommandLineTools/usr/bin/git, one command per Bash call."

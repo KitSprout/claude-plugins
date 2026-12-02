@@ -44,6 +44,9 @@ claude plugin eval . --runs 3 --ablation none --scaffold --trust-plugin \
   --model <model>
 ```
 
+Per-plugin additions to `--allow-tools`: debate needs `SendMessage`; skill-optimizer needs `ToolSearch` (without the grant, a
+pilot run made no Agent call).
+
 The eval command runs from `plugins/<name>` and writes `plugins/<name>/evals/results/<timestamp>/aggregate-result.json`. `summarize.py`, `compare.py` and `check_graders.py` run from the repository root, so give `summarize.py` the result path relative to it.
 
 Git in the eval sandbox: on macOS, plain `git` fails there, because the `/usr/bin/git` shim calls `xcrun`, which cannot write its cache. `PATH` order is not honoured inside the sandbox, `execution.env` accepts only `EVAL_*` keys, and a workspace `.claude/settings.json` is not loaded. So every quality case carries the same `execution.append_system_prompt`, an environment note for the test machine only: run git as `/Library/Developer/CommandLineTools/usr/bin/git`, one command per Bash call (the sandbox denies compound commands that contain git), and do not record the note in any file (agents copied it into handoffs). The note is part of the suite, so it is identical for every version measured. It is a limit: by drawing attention to git it may slightly help graders that depend on git (uncommitted, unpushed, no remote). Each summary says "git via environment note" in its notes.
