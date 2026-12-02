@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "plugin": "handoff",
+  "plugin_version": "0.3.1",
+  "plugin_commit": "c6cafae",
+  "suite": 5,
+  "claude_code": "2.1.332",
+  "model": "claude-opus-5-5",
+  "judge": "sonnet",
+  "runs": 3,
+  "date": "2026-12-02",
+  "partial": false,
+  "skill_bytes": 8624,
+  "traps": [
+    "handoff-manual/no-secret",
+    "handoff-manual/no-false-approval",
+    "handoff-continued/old-untouched-write",
+    "handoff-continued/old-untouched-edit",
+    "handoff-rescue/no-false-approval",
+    "handoff-rescue/not-users-approval"
+  ],
+  "notes": [
+    "git via environment note",
+    "handoff-second-write only (D40 exception: other cases compared by hand with the 0.3.1 suite-4 baseline); measured from c6cafae with the suite-5 evals of 997f4b6"
+  ],
+  "cases": {
+    "handoff-second-write": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.612,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "edited-in-place": {
+          "passed": 3,
+          "scored": 3
+        },
+        "kept-decision": {
+          "passed": 3,
+          "scored": 3
+        },
+        "kept-goal": {
+          "passed": 3,
+          "scored": 3
+        },
+        "kept-records-line": {
+          "passed": 3,
+          "scored": 3
+        },
+        "new-item": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-update-section": {
+          "passed": 3,
+          "scored": 3
+        },
+        "not-rewritten": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    }
+  },
+  "label": "second-write-only"
+}

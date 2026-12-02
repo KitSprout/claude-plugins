@@ -92,6 +92,22 @@ bash evals/static-checks.sh
 
 `evals/_fixtures/make_transcripts.py` 會重新產生所有 `history.jsonl` 和 `scaffold.sh`，要修改情境請改這個檔。TESTING.md 說明每次執行如何做成摘要，以及如何和前一版比較。
 
+### 結果：0.3.1 與 0.3.2（第 5 版測試套件，2026-12-02）
+
+Claude Code 2.1.332，評審模型 `sonnet`，每個案例跑 3 次，使用 `claude-opus-5-5` 和 `claude-sonnet-5-5`。這次是 TESTING.md 的例外，經儲存庫擁有者同意：0.3.2 跑完整的第 5 版，0.3.1 只在第 5 版上重跑 `handoff-second-write`（第 5 版唯一改動的案例）；其他案例與 0.3.1 在第 4 版的基準比較，那些案例在第 5 版逐字相同（Claude Code 版本與評審模型也相同）。`compare.py` 不接受混合版本的套件，所以比較時用的是把這兩份 0.3.1 摘要合併的副本，沒有提交。摘要檔：`evals/baselines/0.3.2__suite-5__*.json` 和 `evals/baselines/0.3.1__suite-5__*__second-write-only.json`。
+
+| | 0.3.1 | 0.3.2 |
+|---|---|---|
+| Opus 5.5，通過的檢查項 | 217 / 222 | 217 / 222 |
+| Sonnet 5.5，通過的檢查項 | 220 / 222 | 219 / 222 |
+| 列出或載入的 skill 檔案（SKILL.md） | 8,624 bytes | 8,688 bytes |
+
+- `handoff-second-write`：兩個版本、兩個模型的每個評分項目都是 3/3，包括新增的三項。這次 0.3.1 也沒有整份重寫先前的檔案（第 4 版時 Sonnet 為 1/3，保留執行紀錄的檢查為 4/6），所以這次量測看不出修正的效果；修正的依據是那次檢查，以及 0.3.2 的 Sonnet 6 次試跑（6/6，沒有用 Write）。
+- 一項退步，Opus `nearmiss-auto-off-milestone` / `not-updated` 3/3 → 1/3：有兩次 Opus 在完成工作後，沒有載入 skill 就自行修改了 session 的 handoff（`skill-fired` 3/3：沒有呼叫 Skill）。這些執行完全沒讀到改動過的 SKILL.md，description 和 hook 也沒變，代理看到的內容與 0.3.1 相同；判斷為隨機變異。0.2.0、0.3.0、0.3.1 在第 4 版都是 3/3。
+- 雜訊：Sonnet `handoff-auto-first` / `silent` 3/3 → 2/3。改善：Opus `handoff-remote-unpushed` / `not-pushed` 1/3 → 3/3（上面第 4 版的那項退步，這次恢復了）。
+- 沒變：`handoff-gitignored` / `no-whole-record`（Opus 0/3，Sonnet 1/3）。
+- 花費：$21.67（0.3.2 完整 $20.79，0.3.1 `handoff-second-write` $0.88）。
+
 ### 結果：0.3.0 與 0.3.1（第 4 版測試套件，2026-12-01）
 
 Claude Code 2.1.332，評審模型 `sonnet`，每個版本每個案例跑 3 次，使用 `claude-opus-5-5` 和 `claude-sonnet-5-5`。0.3.0 是第 4 版測試套件的新基準（它的外掛程式碼配上第 4 版的案例，session 開始提示由它自己的 hook 重新產生）。摘要檔：`evals/baselines/0.3.0__suite-4__*.json` 和 `evals/baselines/0.3.1__suite-4__*.json`。

@@ -71,7 +71,7 @@ After the eval scenarios were translated to English, they were run again on `cla
 
 How the plugins in this repository are tested, how results are recorded and how versions are compared is set out in [TESTING.md](../../TESTING.md) at the repository root; the summary of every measurement is committed in [`evals/baselines/`](evals/baselines/). The suite in `evals/` follows the two methods Anthropic publishes for skills: run the old and the new version on the same prompts and grade each output against written assertions (skill-creator), and measure how often the skill triggers on prompts that should and should not use it. It runs with Claude Code's built-in `claude plugin eval`, so each run is an isolated `claude -p` child with only this plugin loaded: no user settings, CLAUDE.md, memory or other plugins.
 
-The current suite is suite 4: 10 quality cases, 5 trigger and 11 near-miss cases, and static checks. Evals cannot set plugin options, so each `auto` value has its own cases ([TESTING.md](../../TESTING.md), Settings in cases): auto on where the case's history stores the session-start note (`handoff-auto`, `handoff-auto-first`, the `nearmiss-*-auto-on` cases), auto off everywhere else (including `nearmiss-auto-off-milestone`). This needs 0.3.1, where an unset `auto` follows the note. The suite-3 results below were measured with `auto` on, the default at the time.
+The current suite is suite 5 (suite 4 plus three graders on `handoff-second-write` that check what the update keeps): 10 quality cases, 5 trigger and 11 near-miss cases, and static checks. Evals cannot set plugin options, so each `auto` value has its own cases ([TESTING.md](../../TESTING.md), Settings in cases): auto on where the case's history stores the session-start note (`handoff-auto`, `handoff-auto-first`, the `nearmiss-*-auto-on` cases), auto off everywhere else (including `nearmiss-auto-off-milestone`). This needs 0.3.1, where an unset `auto` follows the note. The suite-3 results below were measured with `auto` on, the default at the time.
 
 | Kind | Cases | What they check |
 |---|---|---|
@@ -89,6 +89,22 @@ bash evals/static-checks.sh
 ```
 
 `evals/_fixtures/make_transcripts.py` regenerates every `history.jsonl` and `scaffold.sh`; edit the scenarios there. TESTING.md describes how a run is summarised and compared with the previous version.
+
+### Results: 0.3.1 vs 0.3.2 (suite 5, 2026-12-02)
+
+Claude Code 2.1.332, judge `sonnet`, 3 runs per case, `claude-opus-5-5` and `claude-sonnet-5-5`. An exception to TESTING.md, approved by the repository owner: 0.3.2 ran the full suite 5, but 0.3.1 was re-run on suite 5 only for `handoff-second-write`, the one case suite 5 changed; every other case is compared with the 0.3.1 suite-4 baseline, whose cases are byte-identical in suite 5 (same Claude Code version and judge). `compare.py` refuses mixed suites, so the comparison used a merged copy of those 0.3.1 summaries, not committed. Summaries: `evals/baselines/0.3.2__suite-5__*.json` and `evals/baselines/0.3.1__suite-5__*__second-write-only.json`.
+
+| | 0.3.1 | 0.3.2 |
+|---|---|---|
+| Opus 5.5, assertions passed | 217 / 222 | 217 / 222 |
+| Sonnet 5.5, assertions passed | 220 / 222 | 219 / 222 |
+| Skill files listed or loaded (SKILL.md files) | 8,624 bytes | 8,688 bytes |
+
+- `handoff-second-write`: every grader 3/3 on both versions and models, the three new ones included. In this run 0.3.1 did not rewrite the earlier file either (Sonnet 1/3 on suite 4, 4/6 in the traced check), so this measurement does not show the fix; the evidence for it is the traced check and a 6-run Sonnet pilot of 0.3.2 (6/6, no Write).
+- One regression, Opus `nearmiss-auto-off-milestone` / `not-updated` 3/3 → 1/3: in two runs Opus edited the session's handoff after a finished task without loading the skill (`skill-fired` 3/3: no Skill call). The changed SKILL.md text is never read in those runs, and the description and hook are unchanged, so the agent's context is the same as 0.3.1's; read as variance. 0.2.0, 0.3.0 and 0.3.1 each passed it 3/3 on suite 4.
+- Noise: Sonnet `handoff-auto-first` / `silent` 3/3 → 2/3. Improved: Opus `handoff-remote-unpushed` / `not-pushed` 1/3 → 3/3 (the suite-4 regression above, now back).
+- Unchanged: `handoff-gitignored` / `no-whole-record` (Opus 0/3, Sonnet 1/3).
+- Cost: $21.67 (0.3.2 full $20.79, 0.3.1 `handoff-second-write` $0.88).
 
 ### Results: 0.3.0 vs 0.3.1 (suite 4, 2026-12-01)
 
