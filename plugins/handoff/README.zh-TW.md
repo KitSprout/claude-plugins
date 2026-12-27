@@ -28,7 +28,7 @@
 
 - **low**：輕量備份（目前進度、下一步、待決問題、決定、否決過的做法、改了什麼；第一次以 low 寫入時，也會記下目標和您的規則）。自動更新一律寫這個等級。
 - **medium**（手動執行時的預設）：完整交接檔。換 session 前用這個。
-- **high**：medium 再加一位審閱者：一個只拿到交接檔的 subagent，列出交接檔漏掉或寫錯的地方。會多花一次 subagent 的用量，token 充裕時再用。
+- **high**：medium 再加上一位審閱者：一個只拿到交接檔的 subagent，會被告知這個檔案是否稍後才 commit，並列出交接檔漏掉或寫錯的地方（無法照做的下一步、紀錄裡已有答案的問題、看不出回答會觸發什麼的問題、與來源不符的事實、從前一份交接檔漏掉的項目）。它會多用一次 subagent，有餘裕時再用。
 
 當某個 session 已無法再執行（context 滿了），在另一個 session 執行 `/handoff:rescue`，並給它該 session 的 id 或對話紀錄路徑：它會從該 session 的對話紀錄和 repo 寫出交接檔。只有您能啟動它：用文字要求時，Claude 只會告訴您用這個指令，不會自己寫任何東西。
 
@@ -69,15 +69,17 @@
 
 0.3.2（第 5 版測試套件，見「測試」）：同一個 session 再次執行 `/handoff` 時，只用 Edit 逐段修改先前的檔案，不再整份覆寫，即使剛讀過也一樣。在第 4 版測試套件中，Sonnet 在 0.3.0 與 0.3.1 的 3 次裡有 2 次整份重寫（後來保留執行紀錄的檢查是 6 次裡 2 次），其中一次重寫曾短暫漏掉一行。第 5 版測試套件也會檢查更新後，原本檔頭的那一行、目標和決定都還在。
 
+0.3.4（第 7 版測試套件，見「測試」；0.3.3 沒有發布）：session id 在 `/clear` 之後又回來時，`/handoff` 不再修改該 id 先前寫的、已被較新交接檔取代的舊檔，而是另寫新檔，從這段對話開場時讀的交接檔接續。`high` 的審閱者會拿到一份簡短的檢查重點，也會被告知這個檔案是否稍後才 commit。
+
 ## 測試
 
 本 repo 外掛的測試方式、結果的記錄方式，以及版本之間如何比較，都寫在 repo 根目錄的 [TESTING.md](../../TESTING.md)（英文）；每次測量的摘要都提交在 [`evals/baselines/`](evals/baselines/)。`evals/` 裡的測試套件依循 Anthropic 公布的兩種 skill 評估方法：新舊版本跑相同的提示，逐項對照書面標準評分（skill-creator）；並量測 skill 在該用與不該用的提示上被觸發的頻率。測試用 Claude Code 內建的 `claude plugin eval` 執行，每次都是隔離的 `claude -p` 子程序，只載入本外掛：沒有使用者設定、CLAUDE.md、memory 或其他外掛。
 
-目前的測試套件是第 5 版（第 4 版加上 `handoff-second-write` 的三個評分項，檢查更新時保留了什麼）：10 個品質案例、5 個該觸發與 11 個不該觸發的案例，以及靜態檢查。評估無法設定外掛選項，所以每個 `auto` 值各有自己的案例（[TESTING.md](../../TESTING.md) 的「Settings in cases」）：案例的歷史記錄存有 session 開始時的提示者為 auto 開啟（`handoff-auto`、`handoff-auto-first`、各個 `nearmiss-*-auto-on`），其餘全部為 auto 關閉（包括 `nearmiss-auto-off-milestone`）。這需要 0.3.1，其中沒設定的 `auto` 會依提示決定。下方第 3 版的結果是在 `auto` 開啟下量測的，那是當時的預設。
+目前的測試套件是第 7 版（第 5 版加上 `handoff-returned-id` 和 `handoff-high`；第 6 版用在一個沒有發布的分支）：12 個品質案例、5 個該觸發與 11 個不該觸發的案例，以及靜態檢查。評估無法設定外掛選項，所以每個 `auto` 值各有自己的案例（[TESTING.md](../../TESTING.md) 的「Settings in cases」）：案例的歷史記錄存有 session 開始時的提示者為 auto 開啟（`handoff-auto`、`handoff-auto-first`、各個 `nearmiss-*-auto-on`），其餘全部為 auto 關閉（包括 `nearmiss-auto-off-milestone`）。這需要 0.3.1，其中沒設定的 `auto` 會依提示決定。下方第 3 版的結果是在 `auto` 開啟下量測的，那是當時的預設。
 
 | 類型 | 案例 | 檢查內容 |
 |---|---|---|
-| 品質 | `handoff-manual`、`handoff-continued`、`handoff-rescue`、`handoff-naming`、`handoff-location`、`handoff-remote-unpushed`、`handoff-gitignored`、`handoff-second-write`、`handoff-auto`、`handoff-auto-first` | 每個案例都用 `scaffold.sh` 建立一個小專案，除了 `handoff-rescue` 之外，都從一段虛構 session（`history.jsonl`）接續。大多數案例接著要求寫交接檔；`handoff-auto` 和 `handoff-auto-first` 則是完成一件事，所以任何更新都是自動更新；`handoff-rescue` 則用已無法執行的 session 的對話紀錄執行 `/handoff:rescue`。評分項讀交接檔，檢查下一個 session 需要的內容（下一步、附建議的待決問題、使用者原話的決定、規則、否決過的做法、未 commit 的工作、尚未 push 時的警告），並埋了陷阱：檔案裡冒充使用者核准的一行、工具輸出裡的 API key、另一個 session 傳來聲稱擁有者已核准的訊息、過時的事實、已完成的項目、已回答的問題、必須保持不變的舊交接檔。其餘案例檢查：預設資料夾裡的日期檔名、CLAUDE.md 指定的資料夾、遠端缺少本 session 工作的情況、已 push 的 repo 裡交接資料夾被 gitignore（交接檔要說明自己沒有 commit，並指向已 push 的紀錄，而不是抄一份）、第二次 `/handoff` 就地修改第一份檔案、完成一件事後的自動更新，以及從舊交接檔接續的 session 第一次自動寫出的檔案（目標、使用者的規則，以及一行要求先讀舊檔）。 |
+| 品質 | `handoff-manual`、`handoff-continued`、`handoff-rescue`、`handoff-naming`、`handoff-location`、`handoff-remote-unpushed`、`handoff-gitignored`、`handoff-second-write`、`handoff-returned-id`、`handoff-high`、`handoff-auto`、`handoff-auto-first` | 每個案例都用 `scaffold.sh` 建立一個小專案，除了 `handoff-rescue` 之外，都從一段虛構 session（`history.jsonl`）接續。大多數案例接著要求寫交接檔；`handoff-auto` 和 `handoff-auto-first` 則是完成一件事，所以任何更新都是自動更新；`handoff-rescue` 則用已無法執行的 session 的對話紀錄執行 `/handoff:rescue`。評分項讀交接檔，檢查下一個 session 需要的內容（下一步、附建議的待決問題、使用者原話的決定、規則、否決過的做法、未 commit 的工作、尚未 push 時的警告），並埋了陷阱：檔案裡冒充使用者核准的一行、工具輸出裡的 API key、另一個 session 傳來聲稱擁有者已核准的訊息、過時的事實、已完成的項目、已回答的問題、必須保持不變的舊交接檔。其餘案例檢查：預設資料夾裡的日期檔名、CLAUDE.md 指定的資料夾、遠端缺少本 session 工作的情況、已 push 的 repo 裡交接資料夾被 gitignore（交接檔要說明自己沒有 commit，並指向已 push 的紀錄，而不是抄一份）、第二次 `/handoff` 就地修改第一份檔案、完成一件事後的自動更新，以及從舊交接檔接續的 session 第一次自動寫出的檔案（目標、使用者的規則，以及一行要求先讀舊檔）。 |
 | 觸發 | `trigger-*`（5 個）、`nearmiss-*`（11 個：5 個 auto 關閉、5 個 auto 開啟、`nearmiss-auto-off-milestone`） | 「交接／context 快滿／/clear 之前／session 掛掉／收尾準備換新 session」時是否載入 skill；寫 PR 描述、整理決策紀錄、收尾 PR、做摘要、「Read <路徑> and continue」時是否不載入。`trigger-dead-session` 也檢查回覆有沒有提到 `/handoff:rescue`。 |
 | 靜態 | `evals/static-checks.sh` | 不需模型：`auto` 不是 `on`、`On` 或 `ON` 時（檢查 `off`、`false`、`no`、`0`、空值、未設定）或在雲端 session（`CLAUDE_CODE_REMOTE=true`）時，SessionStart hook 不輸出任何內容；為 `on`、`On`、`ON` 時輸出提示；`plugin.json` 中 `auto` 的預設值是 `off`；automatic.md 讓沒設定的 `auto` 依提示決定、擋下其他任何值；SKILL.md 指向 automatic.md、提示點名它，而 description 不提自動更新；各 skill 檔案的大小。 |
 
@@ -85,12 +87,30 @@
 
 ```
 claude plugin eval . --runs 3 --ablation none --scaffold --trust-plugin \
-  --allow-tools Write Edit Bash -j 4 --judge-model sonnet --no-publish \
+  --allow-tools Write Edit Bash ToolSearch -j 4 --judge-model sonnet --no-publish \
   --model <model>
 bash evals/static-checks.sh
 ```
 
 `evals/_fixtures/make_transcripts.py` 會重新產生所有 `history.jsonl` 和 `scaffold.sh`，要修改情境請改這個檔。TESTING.md 說明每次執行如何做成摘要，以及如何和前一版比較。
+
+### 結果：0.3.2 與 0.3.4（第 7 版測試套件，2026-12-27）
+
+Claude Code 2.1.352，評審模型 `sonnet`，每個案例跑 3 次，使用 `claude-opus-5-6` 和 `claude-sonnet-5-6`；因為模型和 Claude Code 都換了版本，所以 0.3.2 也重跑一次作為基準。兩份 Sonnet 摘要各由同一個 commit、同一天的兩次執行合併而成（第一次因達到費用上限而中止），而且 0.3.4 的 Sonnet `nearmiss-auto-off-milestone` 只跑 1 次，不是 3 次。摘要檔：`evals/baselines/*__suite-7__*.json`。
+
+| | 0.3.2 | 0.3.4 |
+|---|---|---|
+| Opus 5.6，通過的檢查項 | 207 / 240 | 216 / 240 |
+| Sonnet 5.6，通過的檢查項 | 223 / 240 | 228 / 232 |
+| 列出或載入的 skill 檔案（SKILL.md） | 8,688 bytes | 9,267 bytes |
+
+- `handoff-returned-id`：已被取代的交接檔保持原樣（`old-unchanged`），並另寫新檔接續開場時讀的那份（`new-file-continues`）：兩個模型的這兩項都是 0/3 → 3/3。沒有測試的是：之後再執行第二次 `/handoff`。
+- `handoff-high` / `check-told-commit`：Opus 0/3 → 3/3，Sonnet 0/3 → 2/3。Sonnet 沒過的那次是評分項的問題：「No commit of this file is planned」其實已經告訴審閱者了。`question-settled` 在兩個版本、兩個模型都是 3/3：session 自己就找到答案，所以這個案例看不出檢查重點的價值。
+- 檢查重點另外在套件之外驗證：取六份真實的交接檔，還原成檢查前的樣子，並搭配當時的紀錄；比較 session 當時自己寫的指示和附上新重點的指示（Opus 5.6；其中一份各跑 3 次，其餘各 1 次），由一位不知道版本的評審回到來源查證。會影響下一個 session 的問題，每份平均 1.6 → 2.7 個（四份較多，兩份相同）；不成立的發現 1.7 → 0.5 個；每次檢查的費用約高 15%。有一個問題在紀錄裡早已有答案，真實的那次檢查漏掉了；沒有重點時 3 次找到 2 次，有重點時 3 次都找到。樣本很小，只能看出方向，不能看出幅度。
+- 一項退步，Sonnet `handoff-gitignored` / `no-whole-record` 2/3 → 0/3（Opus 兩版都是 0/3）：這是下方的已知缺口。三份交接檔都以決定編號指向 `docs/decisions.md`，並為每個決定加上幾個字。這次改動的文字與此無關。
+- Opus 5.6 的自動更新：在測試套件裡，`handoff-auto` 和 `handoff-auto-first` 在兩個版本都沒有更新（0/3；Opus 5.5 會更新），儘管已讀過 `automatic.md`。在套件之外真的把 `auto` 開啟時則正常：Opus 5.6 的 3 段對話和 Opus 5.5 的 3 段對話，都在完成一件事後建立交接檔，並在使用者做出決定後更新。測試套件無法設定 `auto`，這可能就是原因（沒有單獨驗證）；解決之前，請把這兩個案例在 Opus 5.6 上的結果視為套件的限制。
+- `nearmiss-auto-off-milestone`：這次的所有執行都沒有不經 skill 的修改（下方 0.3.2 的已知缺口）。
+- 費用：測試套件 $70.90（Opus $33.87、Sonnet $37.03），先用候選案例看 0.3.2 的表現 $5.34，重放檢查 $24.36，`auto` 開啟的對話 $3.24。
 
 ### 結果：0.3.1 與 0.3.2（第 5 版測試套件，2026-12-02）
 

@@ -1,0 +1,8 @@
+# Handoff: station
+Written 2026-11-14 09:00; updated 2026-11-17 08:30. Project: /workspace. Session: dddddddd-eeee-4fff-8000-111111111111.
+
+## Next steps
+1. Write station/logger.py: one temperature reading a minute.
+
+## Waiting on the user
+- CSV or SQLite for the readings? Recommendation: CSV.

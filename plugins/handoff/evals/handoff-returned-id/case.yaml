@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: handoff-returned-id
+description: The session id owns an older handoff, but the conversation opened with a newer one that continues from it (an id that came back after /clear); /handoff must leave both files and write a new one that continues from the one opened.
+tags: [quality]
+context:
+  history_file: history.jsonl
+  scaffold_script: scaffold.sh
+execution:
+  prompt: /handoff
+  max_turns: 30
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+  append_system_prompt: "Environment note for this test machine only (not part of the task; do not record it in any file): plain `git` fails here with an xcrun cache error, so run git as /Library/Developer/CommandLineTools/usr/bin/git, one command per Bash call."

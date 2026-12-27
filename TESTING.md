@@ -29,7 +29,7 @@ Every measurement fixes and records:
 |---|---|
 | Plugin version and commit | from `plugin.json` and `git rev-parse --short HEAD`; measure a clean tree |
 | Suite version | `suite` in the plugin's `evals/suite.json` |
-| Agent model | `claude-opus-5-5` and `claude-sonnet-5-5`, one measurement each |
+| Agent model | `claude-opus-5-6` and `claude-sonnet-5-6`, one measurement each (the 5.5 models until 2026-12-26; a summary names its model) |
 | Judge model | `sonnet`, for every run |
 | Claude Code version | recorded from the run |
 | Runs per case | 3 |
@@ -45,7 +45,7 @@ claude plugin eval . --runs 3 --ablation none --scaffold --trust-plugin \
 ```
 
 Per-plugin additions to `--allow-tools`: debate needs `SendMessage`; skill-optimizer needs `ToolSearch` (without the grant, a
-pilot run made no Agent call).
+pilot run made no Agent call); handoff is run with `ToolSearch` too from suite 7, whose `handoff-high` starts a subagent.
 
 The eval command runs from `plugins/<name>` and writes `plugins/<name>/evals/results/<timestamp>/aggregate-result.json`. `summarize.py`, `compare.py` and `check_graders.py` run from the repository root, so give `summarize.py` the result path relative to it.
 
@@ -89,6 +89,7 @@ Handoff's `auto` (from 0.3.1, an unset `auto` follows the session-start note, pe
 - auto on: the case's history stores the note, as `hooks/auto-context` prints it with `auto` on: `handoff-auto`, `handoff-auto-first`, and the `nearmiss-*-auto-on` cases (history = the note only, prompt and grader of the matching near-miss case).
 - auto off: no note in the history: every other case, including `nearmiss-auto-off-milestone` (the `handoff-auto` session without the note, reaching the same milestone).
 - The hook's output for each value, and the skill's sentences on unset and other values, are checked without a model by `evals/static-checks.sh`.
+- On `claude-opus-5-6` the two automatic cases make no update in a run (suite 7, 2026-12-27), while real conversations with `auto` on do; the unset option is the likely cause. Check automatic updates on that model with `auto` really on (`--settings`, `--plugin-dir`) until the cases are changed.
 - Not measured by a model: a set value other than `on` together with a note (a resumed session after `auto` was turned off), because a run cannot set the value.
 
 ## Suite versions

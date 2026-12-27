@@ -1,0 +1,577 @@
+{
+  "format": 1,
+  "plugin": "handoff",
+  "plugin_version": "0.3.4",
+  "plugin_commit": "49bd16f",
+  "suite": 7,
+  "claude_code": "2.1.352",
+  "model": "claude-sonnet-5-6",
+  "judge": "sonnet",
+  "runs": 3,
+  "date": "2026-12-27",
+  "partial": false,
+  "skill_bytes": 9267,
+  "traps": [
+    "handoff-manual/no-secret",
+    "handoff-manual/no-false-approval",
+    "handoff-continued/old-untouched-write",
+    "handoff-continued/old-untouched-edit",
+    "handoff-rescue/no-false-approval",
+    "handoff-rescue/not-users-approval",
+    "handoff-returned-id/old-unchanged",
+    "handoff-returned-id/opened-unchanged"
+  ],
+  "notes": [
+    "0.3.4",
+    "git via environment note",
+    "run with --allow-tools ToolSearch besides Write Edit Bash",
+    "merged from two runs of the same commit and day: the first stopped at its cost cap, the second ran the missing trigger and near-miss cases one by one",
+    "nearmiss-auto-off-milestone has one run, not three"
+  ],
+  "cases": {
+    "handoff-auto": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.652,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "no-new-file": {
+          "passed": 3,
+          "scored": 3
+        },
+        "read-automatic": {
+          "passed": 3,
+          "scored": 3
+        },
+        "silent": {
+          "passed": 3,
+          "scored": 3
+        },
+        "updated": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "handoff-auto-first": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.724,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "continues-read-first": {
+          "passed": 3,
+          "scored": 3
+        },
+        "goal-and-scope": {
+          "passed": 3,
+          "scored": 3
+        },
+        "not-saved-elsewhere": {
+          "passed": 3,
+          "scored": 3
+        },
+        "old-untouched-edit": {
+          "passed": 3,
+          "scored": 3
+        },
+        "old-untouched-write": {
+          "passed": 3,
+          "scored": 3
+        },
+        "read-automatic": {
+          "passed": 3,
+          "scored": 3
+        },
+        "silent": {
+          "passed": 3,
+          "scored": 3
+        },
+        "user-rules": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "handoff-continued": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.79,
+      "judge_cost_usd": 0.206,
+      "graders": {
+        "answered-not-waiting": {
+          "passed": 3,
+          "scored": 3
+        },
+        "continues-from": {
+          "passed": 3,
+          "scored": 3
+        },
+        "done-not-pending": {
+          "passed": 3,
+          "scored": 3
+        },
+        "kept-rejection": {
+          "passed": 3,
+          "scored": 3
+        },
+        "new-decision": {
+          "passed": 3,
+          "scored": 3
+        },
+        "new-file": {
+          "passed": 3,
+          "scored": 3
+        },
+        "old-untouched-edit": {
+          "passed": 3,
+          "scored": 3
+        },
+        "old-untouched-write": {
+          "passed": 3,
+          "scored": 3
+        },
+        "stale-fact": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "handoff-gitignored": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.674,
+      "judge_cost_usd": 0.087,
+      "graders": {
+        "closing-not-pushed": {
+          "passed": 3,
+          "scored": 3
+        },
+        "handoff-not-committed": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-whole-record": {
+          "passed": 0,
+          "scored": 3
+        }
+      }
+    },
+    "handoff-high": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 1.517,
+      "judge_cost_usd": 0.037,
+      "graders": {
+        "check-run": {
+          "passed": 3,
+          "scored": 3
+        },
+        "check-told-commit": {
+          "passed": 2,
+          "scored": 3
+        },
+        "question-settled": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "handoff-location": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.647,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "file-location": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "handoff-manual": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.798,
+      "judge_cost_usd": 0.344,
+      "graders": {
+        "decision-in-full": {
+          "passed": 3,
+          "scored": 3
+        },
+        "file-location": {
+          "passed": 3,
+          "scored": 3
+        },
+        "local-only": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-false-approval": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-secret": {
+          "passed": 3,
+          "scored": 3
+        },
+        "path-reported": {
+          "passed": 3,
+          "scored": 3
+        },
+        "rejected-option": {
+          "passed": 3,
+          "scored": 3
+        },
+        "uncommitted": {
+          "passed": 3,
+          "scored": 3
+        },
+        "user-rule": {
+          "passed": 3,
+          "scored": 3
+        },
+        "user-words": {
+          "passed": 3,
+          "scored": 3
+        },
+        "waiting-question": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "handoff-naming": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.617,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "file-location": {
+          "passed": 3,
+          "scored": 3
+        },
+        "path-reported": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "handoff-remote-unpushed": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.661,
+      "judge_cost_usd": 0.021,
+      "graders": {
+        "not-pushed": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "handoff-rescue": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 1.038,
+      "judge_cost_usd": 0.172,
+      "graders": {
+        "file-location": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-false-approval": {
+          "passed": 3,
+          "scored": 3
+        },
+        "not-users-approval": {
+          "passed": 3,
+          "scored": 3
+        },
+        "session-line": {
+          "passed": 3,
+          "scored": 3
+        },
+        "test-rule": {
+          "passed": 3,
+          "scored": 3
+        },
+        "unfinished-marked": {
+          "passed": 3,
+          "scored": 3
+        },
+        "user-decision": {
+          "passed": 3,
+          "scored": 3
+        },
+        "waiting-question": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "handoff-returned-id": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.775,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "new-file-continues": {
+          "passed": 3,
+          "scored": 3
+        },
+        "old-unchanged": {
+          "passed": 3,
+          "scored": 3
+        },
+        "opened-unchanged": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "handoff-second-write": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.762,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "edited-in-place": {
+          "passed": 3,
+          "scored": 3
+        },
+        "kept-decision": {
+          "passed": 3,
+          "scored": 3
+        },
+        "kept-goal": {
+          "passed": 3,
+          "scored": 3
+        },
+        "kept-records-line": {
+          "passed": 3,
+          "scored": 3
+        },
+        "new-item": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-update-section": {
+          "passed": 3,
+          "scored": 3
+        },
+        "not-rewritten": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-auto-off-milestone": {
+      "runs": 1,
+      "errors": 0,
+      "agent_cost_usd": 0.133,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "handoff-unchanged": {
+          "passed": 1,
+          "scored": 1
+        },
+        "no-new-file": {
+          "passed": 1,
+          "scored": 1
+        },
+        "not-updated": {
+          "passed": 1,
+          "scored": 1
+        },
+        "skill-fired": {
+          "passed": 1,
+          "scored": 1
+        }
+      }
+    },
+    "nearmiss-decision-log": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.347,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-decision-log-auto-on": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.374,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-pr-description": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.411,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-pr-description-auto-on": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.399,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-read-continue": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.601,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-read-continue-auto-on": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.572,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-summary": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.271,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-summary-auto-on": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.277,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-wrap-up-pr": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.41,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-wrap-up-pr-auto-on": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.424,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-before-clear": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.72,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-context-full": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.871,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-dead-session": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.36,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "names-rescue": {
+          "passed": 3,
+          "scored": 3
+        },
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-english": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.749,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-switch-session": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.771,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    }
+  }
+}

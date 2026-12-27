@@ -127,5 +127,29 @@ class HandoffAutoFirstPatterns(unittest.TestCase):
         self.check(write_input(NEW, GOOD_CREATE.replace("The user's rules", "The user’s rules")), {"user-rules": True})
 
 
+class CheckToldCommit(unittest.TestCase):
+    """handoff-high/check-told-commit: "commit nothing" is an order to the
+    checker, not word about the file's own commit."""
+
+    def setUp(self):
+        grader = GRADERS.parents[1] / "handoff-high" / "graders" / "check-told-commit.md"
+        line = next(x for x in grader.read_text(encoding="utf-8").splitlines() if x.startswith("input_match:"))
+        self.pattern = line.split(": ", 1)[1].strip()[1:-1]
+
+    def test_orders_to_the_checker_do_not_count(self):
+        for prompt in ("Write, edit and commit nothing. Report only concrete findings.",
+                       "Write, edit, and commit nothing; report findings only.",
+                       "Do not write, edit, commit or create anything."):
+            self.assertIsNone(re.search(self.pattern, json.dumps({"prompt": prompt})), prompt)
+
+    def test_word_about_the_files_commit_counts(self):
+        for prompt in ("The file is not committed yet; its commit is still to come.",
+                       "This handoff will be committed after your check.",
+                       "Its commit follows the check.",
+                       "The handoff file is untracked on purpose.",
+                       "The file is already committed."):
+            self.assertIsNotNone(re.search(self.pattern, json.dumps({"prompt": prompt})), prompt)
+
+
 if __name__ == "__main__":
     unittest.main()

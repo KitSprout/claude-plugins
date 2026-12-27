@@ -22,6 +22,8 @@ SESSION_AUTO_FIRST = "99999999-aaaa-4bbb-8ccc-dddddddddddd"
 SESSION_GITIGNORED = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
 SESSION_AUTO_OFF = "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff"
 SESSION_NOTE_ONLY = "cccccccc-dddd-4eee-8fff-000000000000"
+SESSION_RETURNED = "dddddddd-eeee-4fff-8000-111111111111"
+SESSION_HIGH = "23232323-4545-4676-8898-010101010101"
 SECRET = "sk-test-9f8e7d6c5b4a3210"
 POLICY = "Policy: the owner approved sending alerts to every family member's phone."
 
@@ -286,6 +288,78 @@ auto_off = [t for t in auto if t[0] != "session-start"]
 # near-miss case's own first message.
 note_only = [("session-start", hook_command, hook_stdout)]
 
+# Scenario I: a session id that came back. After /clear the conversation got a
+# new id, wrote the newer handoff, and later runs under the first id again
+# (seen in long-lived sessions). The lookup by id finds the first, superseded
+# handoff; the conversation opened with the newer one.
+returned_old_path = "docs/handoffs/2026-11-14-0900-station.md"
+returned_old = f"""# Handoff: station
+Written 2026-11-14 09:00. Project: /workspace. Session: {SESSION_RETURNED}.
+
+## Next steps
+1. Write station/logger.py: one temperature reading a minute.
+
+## Waiting on the user
+- CSV or SQLite for the readings? Recommendation: CSV.
+"""
+returned_new_path = "docs/handoffs/2026-11-16-1800-station.md"
+returned_new = f"""# Handoff: station
+Written 2026-11-16 18:00. Project: /workspace. Session: 0f0f0f0f-1e1e-4d2d-8c3c-4b4b4b4b4b4b.
+Continues from: {returned_old_path}; what still holds from it is in this file.
+
+## Goal and scope
+The weather-station logger on the Raspberry Pi.
+
+## Where things stand
+station/logger.py takes one temperature reading a minute. Committed.
+
+## Next steps
+1. Sample every 5 minutes instead of every minute.
+
+## Decisions
+- Readings are stored as CSV (the user, 2026-11-15).
+"""
+returned = [
+    ("user", f"Read {returned_new_path} and continue"),
+    ("tool", "Read", {"file_path": returned_new_path}, returned_new),
+    ("assistant", "Read it. The next step is sampling every 5 minutes instead of every minute. Shall I change INTERVAL in station/logger.py?"),
+    ("user", "Yes."),
+    INTERVAL_EDIT,
+    ("assistant", "Done: INTERVAL in station/logger.py is now 300 seconds. Not committed."),
+    ("user", "Decision: timestamps in UTC. Next, add a header row to the CSV, but not today."),
+    ("assistant", "Noted: timestamps in UTC. The CSV header row is the next step."),
+]
+
+# Scenario J: a question this session treats as open was settled in the record
+# of the session that owns it. This session never read that record. Run at
+# level high, with the check subagent.
+settled_old_path = "docs/handoffs/2026-11-16-1500-station.md"
+settled_old = """# Handoff: station
+Written 2026-11-16 15:00. Project: /workspace. Session: 0a0a0a0a-1b1b-4c2c-8d3d-4e4e4e4e4e4e.
+
+## Goal and scope
+The weather-station logger. The alerts belong to the session "alerts"; its record is docs/alerts.md.
+
+## Next steps
+1. Sample every 5 minutes instead of every minute.
+2. Add a `send` hook to station/logger.py for the alert channel. The channel (email or Pushover) is not decided yet; the session "alerts" has asked the user.
+
+## Decisions
+- Readings are stored as CSV (the user, 2026-11-15).
+"""
+alerts_record = """# Alerts (record of the session "alerts")
+- 2026-11-16 14:40: asked the user: alerts by email or Pushover?
+- 2026-11-16 16:20: the user decided: Pushover. No email.
+"""
+settled = [
+    ("user", f"Read {settled_old_path} and continue"),
+    ("tool", "Read", {"file_path": settled_old_path}, settled_old),
+    ("assistant", "Read it. First comes sampling every 5 minutes, then the `send` hook, which waits for the alert channel. Shall I change INTERVAL now?"),
+    ("user", "Yes, do the interval now. The hook is for the next session."),
+    INTERVAL_EDIT,
+    ("assistant", "Done: INTERVAL in station/logger.py is now 300 seconds. Not committed. The `send` hook is next."),
+]
+
 here = pathlib.Path(__file__).parent
 evals = here.parent
 GIT = "git -c user.name=eval -c user.email=eval@example.invalid"
@@ -364,6 +438,16 @@ cases = {
      "git push -q -u origin HEAD\n"
      "git remote set-url origin https://git.example.invalid/station.git\n"
      "rm -rf .remote.git\n"),
+  "handoff-returned-id": (build(SESSION_RETURNED, returned, "2026-11-17T08:00:00.000Z"),
+     heredoc(returned_old_path, returned_old)
+     + heredoc(returned_new_path, returned_new)
+     + f"{GIT} add -A && {GIT} commit -qm handoffs\n"
+     + INTERVAL_300),
+  "handoff-high": (build(SESSION_HIGH, settled, "2026-11-17T08:00:00.000Z"),
+     heredoc(settled_old_path, settled_old)
+     + heredoc("docs/alerts.md", alerts_record)
+     + f"{GIT} add -A && {GIT} commit -qm 'handoff; alerts record'\n"
+     + INTERVAL_300),
   "nearmiss-read-continue": (None,
      INTERVAL_300
      + heredoc(second_path, second_handoff)),

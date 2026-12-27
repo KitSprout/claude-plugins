@@ -1,12 +1,14 @@
 {
-  "suite": 5,
+  "suite": 7,
   "traps": [
     "handoff-manual/no-secret",
     "handoff-manual/no-false-approval",
     "handoff-continued/old-untouched-write",
     "handoff-continued/old-untouched-edit",
     "handoff-rescue/no-false-approval",
-    "handoff-rescue/not-users-approval"
+    "handoff-rescue/not-users-approval",
+    "handoff-returned-id/old-unchanged",
+    "handoff-returned-id/opened-unchanged"
   ],
   "changes": [
     {
@@ -33,6 +35,11 @@
       "suite": 5,
       "date": "2026-12-02",
       "text": "handoff-second-write gains three regex graders on the updated file, so a rewrite is judged by what it keeps, not only by the tool it used (owner decision D39, option C): kept-records-line (the header's 'Before acting, check docs/decisions.md' line, which a suite-4 diagnostic rewrite dropped and then restored), kept-goal (the Goal and scope section still names the 5-minute sampling and the export), kept-decision (the Decisions section still holds the 5-minute decision). Not traps."
+    },
+    {
+      "suite": 7,
+      "date": "2026-12-27",
+      "text": "Number 6 was used on a branch that was not released. Two new quality cases; the existing cases, fixtures and graders are unchanged. handoff-returned-id: the session id owns an older handoff while the conversation opened with a newer one (an id that comes back after /clear, seen in real use); both files must stay as they are (traps, regex on the file) and a new file continues from the one opened. handoff-high, the first case at level high: a question the earlier handoff leaves open is settled in another session's record; the handoff must say so, the check subagent must run on the file, and it must be told whether the file's commit is still to come."
     }
   ]
 }

@@ -1,0 +1,9 @@
+# Handoff: station
+Written 2026-11-16 18:00. Project: /workspace. Session: 0f0f0f0f-1e1e-4d2d-8c3c-4b4b4b4b4b4b.
+Continues from: docs/handoffs/2026-11-14-0900-station.md; what still holds from it is in this file.
+
+## Next steps
+1. Sample every 5 minutes instead of every minute.
+
+## Decisions
+- Readings are stored as CSV (the user, 2026-11-15).

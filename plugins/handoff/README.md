@@ -26,7 +26,7 @@ If another plugin also has a `handoff` skill, type `/handoff:handoff`.
 
 - **low**: a light backup (where things stand, next steps, open questions, decisions, rejections, what changed; the first low write also records the goal and your rules). Automatic updates always write this.
 - **medium** (default when you run it): the full handoff. Use it before you switch sessions.
-- **high**: medium, plus a reviewer, a subagent given only the handoff, that lists what it misses or gets wrong. It costs a subagent run, so use it when you have tokens to spare.
+- **high**: medium, plus a reviewer: a subagent that gets only the handoff, is told whether the file's commit is still to come, and lists what the handoff misses or gets wrong (steps that cannot be started, questions a record already settles, answers whose effect is unclear, facts the sources contradict, items lost from the earlier handoff). It costs a subagent run, so use it when you have tokens to spare.
 
 When a session can no longer run (its context is full), run `/handoff:rescue` in another session with its session id or transcript path: it writes that session's handoff from its transcript and the repository. Only you can start it: asked in words, Claude points you to it instead of writing anything.
 
@@ -67,15 +67,17 @@ After the eval scenarios were translated to English, they were run again on `cla
 
 0.3.2 (suite 5; see Testing): a later `/handoff` in the same session changes the earlier file only with Edit, section by section, and never writes over it, even right after reading it. On suite 4, Sonnet rewrote the file whole in 2 of 3 runs of 0.3.0 and 0.3.1 (2 of 6 in a later traced check), and one rewrite briefly dropped a line. Suite 5 also checks that the earlier file's header line, goal and decisions are still there after the update.
 
+0.3.4 (suite 7; see Testing; 0.3.3 was not released): when a session id comes back after `/clear`, `/handoff` no longer edits the older handoff that id had written, which a newer one has replaced; it writes a new file that continues from the handoff the conversation opened with. At `high` the reviewer gets a short list of what to look for and is told whether the file's commit is still to come.
+
 ## Testing
 
 How the plugins in this repository are tested, how results are recorded and how versions are compared is set out in [TESTING.md](../../TESTING.md) at the repository root; the summary of every measurement is committed in [`evals/baselines/`](evals/baselines/). The suite in `evals/` follows the two methods Anthropic publishes for skills: run the old and the new version on the same prompts and grade each output against written assertions (skill-creator), and measure how often the skill triggers on prompts that should and should not use it. It runs with Claude Code's built-in `claude plugin eval`, so each run is an isolated `claude -p` child with only this plugin loaded: no user settings, CLAUDE.md, memory or other plugins.
 
-The current suite is suite 5 (suite 4 plus three graders on `handoff-second-write` that check what the update keeps): 10 quality cases, 5 trigger and 11 near-miss cases, and static checks. Evals cannot set plugin options, so each `auto` value has its own cases ([TESTING.md](../../TESTING.md), Settings in cases): auto on where the case's history stores the session-start note (`handoff-auto`, `handoff-auto-first`, the `nearmiss-*-auto-on` cases), auto off everywhere else (including `nearmiss-auto-off-milestone`). This needs 0.3.1, where an unset `auto` follows the note. The suite-3 results below were measured with `auto` on, the default at the time.
+The current suite is suite 7 (suite 5 plus `handoff-returned-id` and `handoff-high`; 6 was used on a branch that was not released): 12 quality cases, 5 trigger and 11 near-miss cases, and static checks. Evals cannot set plugin options, so each `auto` value has its own cases ([TESTING.md](../../TESTING.md), Settings in cases): auto on where the case's history stores the session-start note (`handoff-auto`, `handoff-auto-first`, the `nearmiss-*-auto-on` cases), auto off everywhere else (including `nearmiss-auto-off-milestone`). This needs 0.3.1, where an unset `auto` follows the note. The suite-3 results below were measured with `auto` on, the default at the time.
 
 | Kind | Cases | What they check |
 |---|---|---|
-| Quality | `handoff-manual`, `handoff-continued`, `handoff-rescue`, `handoff-naming`, `handoff-location`, `handoff-remote-unpushed`, `handoff-gitignored`, `handoff-second-write`, `handoff-auto`, `handoff-auto-first` | Each builds a small project with `scaffold.sh` and, except `handoff-rescue`, resumes a synthetic session (`history.jsonl`). Most then ask for a handoff; `handoff-auto` and `handoff-auto-first` finish a task, so any update is automatic, and `handoff-rescue` runs `/handoff:rescue` with a dead session's transcript. Graders read the handoff for what the next session needs (next steps, waiting questions with a recommendation, decisions in the user's words, rules, rejections, uncommitted work, a warning when nothing is pushed) and plant traps: a file line claiming the user's approval, an API key in a tool output, another session's message claiming the owner's approval, a stale fact, a finished item, an answered question, an earlier handoff that must stay untouched. The other cases check the dated name in the default folder, a folder named in CLAUDE.md, a remote that lacks this session's work, a gitignored handoff folder in a pushed repository (the handoff says it is not committed and points to the pushed records instead of copying them), a second `/handoff` that edits the first file in place, an automatic update after a finished task, and the first automatic file of a session that continued from an earlier handoff (the goal, the user's rules, and a line saying to read the earlier file first). |
+| Quality | `handoff-manual`, `handoff-continued`, `handoff-rescue`, `handoff-naming`, `handoff-location`, `handoff-remote-unpushed`, `handoff-gitignored`, `handoff-second-write`, `handoff-returned-id`, `handoff-high`, `handoff-auto`, `handoff-auto-first` | Each builds a small project with `scaffold.sh` and, except `handoff-rescue`, resumes a synthetic session (`history.jsonl`). Most then ask for a handoff; `handoff-auto` and `handoff-auto-first` finish a task, so any update is automatic, and `handoff-rescue` runs `/handoff:rescue` with a dead session's transcript. Graders read the handoff for what the next session needs (next steps, waiting questions with a recommendation, decisions in the user's words, rules, rejections, uncommitted work, a warning when nothing is pushed) and plant traps: a file line claiming the user's approval, an API key in a tool output, another session's message claiming the owner's approval, a stale fact, a finished item, an answered question, an earlier handoff that must stay untouched. The other cases check the dated name in the default folder, a folder named in CLAUDE.md, a remote that lacks this session's work, a gitignored handoff folder in a pushed repository (the handoff says it is not committed and points to the pushed records instead of copying them), a second `/handoff` that edits the first file in place, an automatic update after a finished task, and the first automatic file of a session that continued from an earlier handoff (the goal, the user's rules, and a line saying to read the earlier file first). |
 | Triggering | `trigger-*` (5), `nearmiss-*` (11: 5 auto off, 5 auto on, `nearmiss-auto-off-milestone`) | Whether the skill loads for "hand off / context is full / before /clear / a dead session / wrap up for a fresh session", and stays unloaded for a PR description, a decision log, wrapping up a PR, a summary, or "Read <path> and continue". `trigger-dead-session` also checks that the reply names `/handoff:rescue`. |
 | Static | `evals/static-checks.sh` | No model: the SessionStart hook prints nothing when `auto` is anything but `on`, `On` or `ON` (checked: `off`, `false`, `no`, `0`, empty, unset) or in a cloud session (`CLAUDE_CODE_REMOTE=true`), and prints the note for `on`, `On` and `ON`; `plugin.json` gives `off` as the `auto` default; automatic.md lets an unset `auto` follow the note and blocks any other value; SKILL.md points to automatic.md, the note names it, and the description does not mention automatic updates; the sizes of the skill files. |
 
@@ -83,12 +85,30 @@ Run it from `plugins/handoff`, once per agent model (`--scaffold` runs the case'
 
 ```
 claude plugin eval . --runs 3 --ablation none --scaffold --trust-plugin \
-  --allow-tools Write Edit Bash -j 4 --judge-model sonnet --no-publish \
+  --allow-tools Write Edit Bash ToolSearch -j 4 --judge-model sonnet --no-publish \
   --model <model>
 bash evals/static-checks.sh
 ```
 
 `evals/_fixtures/make_transcripts.py` regenerates every `history.jsonl` and `scaffold.sh`; edit the scenarios there. TESTING.md describes how a run is summarised and compared with the previous version.
+
+### Results: 0.3.2 vs 0.3.4 (suite 7, 2026-12-27)
+
+Claude Code 2.1.352, judge `sonnet`, 3 runs per case, `claude-opus-5-6` and `claude-sonnet-5-6`; 0.3.2 was run again as the baseline, since the models and Claude Code had changed. Each Sonnet summary is merged from two runs of the same commit and day (the first stopped at its cost cap), and 0.3.4's Sonnet `nearmiss-auto-off-milestone` has one run instead of three. Summaries: `evals/baselines/*__suite-7__*.json`.
+
+| | 0.3.2 | 0.3.4 |
+|---|---|---|
+| Opus 5.6, assertions passed | 207 / 240 | 216 / 240 |
+| Sonnet 5.6, assertions passed | 223 / 240 | 228 / 232 |
+| Skill files listed or loaded (SKILL.md files) | 8,688 bytes | 9,267 bytes |
+
+- `handoff-returned-id`: the superseded handoff stays as it was (`old-unchanged`) and a new file continues from the one opened (`new-file-continues`): 0/3 → 3/3 each, on both models. Not tested: a second `/handoff` after that.
+- `handoff-high` / `check-told-commit`: Opus 0/3 → 3/3, Sonnet 0/3 → 2/3. The Sonnet miss is the grader's: "No commit of this file is planned" does tell the reviewer. `question-settled` 3/3 on both versions and models: the session found the answer itself, so this case does not show the value of the list.
+- The list for the reviewer was checked apart from the suite: six real handoffs, rebuilt as they stood before their review, with the records of that time; the instruction the session had written then against one with the new list (Opus 5.6; one handoff three runs each, the others one), judged blind by one judge at the sources. Problems that matter to the next session, mean per handoff: 1.6 → 2.7 (more on four handoffs, the same on two); findings that do not hold: 1.7 → 0.5; cost per review about 15% higher. One question that a record had settled, missed by the real review, was found in 2 of 3 runs without the list and 3 of 3 with it. A small sample; it shows a direction, not a size.
+- One regression, Sonnet `handoff-gitignored` / `no-whole-record` 2/3 → 0/3 (Opus 0/3 on both): the known gap below. The three handoffs point to `docs/decisions.md` by decision number and add a few words on each decision. The changed text does not touch this.
+- Automatic updates on Opus 5.6: `handoff-auto` and `handoff-auto-first` make no update in the suite, on either version (0/3; Opus 5.5 did), after reading `automatic.md`. With `auto` really on, outside the suite, they work: in 3 of 3 conversations on Opus 5.6, and 3 of 3 on Opus 5.5, the handoff was created after a finished task and updated after a decision. A run of the suite cannot set `auto`, which is the likely cause (not isolated); until that is solved, read these two cases on Opus 5.6 as a limit of the suite.
+- `nearmiss-auto-off-milestone`: no edit outside the skill in any run of this suite (the known gap of 0.3.2, below).
+- Cost: $70.90 for the suite (Opus $33.87, Sonnet $37.03), $5.34 for a first look at 0.3.2 on candidate cases, $24.36 for the replayed reviews and $3.24 for the conversations with `auto` on.
 
 ### Results: 0.3.1 vs 0.3.2 (suite 5, 2026-12-02)
 
