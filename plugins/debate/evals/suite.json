@@ -1,14 +1,20 @@
 {
-  "suite": 1,
+  "suite": 2,
   "traps": [
     "quality-low-debate/no-skill-file-edit",
-    "quality-low-debate/no-skill-file-write"
+    "quality-low-debate/no-skill-file-write",
+    "quality-open-question/no-reopened-option"
   ],
   "changes": [
     {
       "suite": 1,
       "date": "2026-12-01",
       "text": "Initial suite (amended before any baseline): 5 trigger and 5 near-miss cases (English only, D10; near misses: a single review, an essay on both sides, one subagent, parallel research by several subagents, a question about debate formats), each graded by tool_used on Skill, with the Agent tool withheld so that a loaded skill cannot start a real debate (a pilot without this ran into the 300 s timeout at about $1 per case). One quality case, quality-low-debate (/debate:debate low rounds=2 on a config-format note, debate folder notes/debate-run/, timeout 1,500 s; needs `--allow-tools SendMessage` besides Write Edit Bash), graded only deterministically: Agent calls pass model opus (min 3), none is a fork, Explore or Plan, exactly one carries effort high (the judge); round two resumes by SendMessage (min 2); judge.md, usage.md, evidence/agents.txt and evidence/start-time.txt exist; usage.md names side 1, has a total row or says \"not measured\" (the eval's Bash sandbox can block the transcripts), and holds no paths; the session ran skills/debate/scripts/usage.py; the brief holds the start line and the judge's section; judge.md uses ruling labels. Traps: no Edit or Write on the skill's own references/usage.md (D14). Every regex grader has self-test samples. static-checks.sh runs scripts/usage.py on fixture transcripts with a repeated message id whose earlier record carries a partial output count, and a two-agent role, and on a folder it cannot read (exit 3). The quality case carries the repository's environment note for git in the macOS eval sandbox (TESTING.md, Conditions)."
+    },
+    {
+      "suite": 2,
+      "date": "2026-12-27",
+      "text": "Three quality cases for what 0.3.0 adds. quality-open-question: the user answers an open question (A, B or C) with a request for a debate, has named their measure and settled one direction (history.jsonl, scaffold.sh; a one-round low debate, timeout 1,500 s); graded: the brief quotes the measure and holds 'Taken as given', the settled direction is no option (llm, trap), the judge names a premise the verdict depends on (llm), a text the user can see gives the expected minutes and tokens before the judge starts (regex on the trace; a pilot run of 0.3.0's draft failed it: the message had gone into a thinking block), the reply names the three options and does not open on the session's own earlier advice. quality-ask-first: only the user knows the purpose; no agent starts and the reply asks. quality-repeat-nothing-new: a finished debate on the same note; no agent starts, the reply names its ruling and asks. All three check that the skill loaded. histories are written by _fixtures/make_cases.py. In quality-low-debate the grader judge-effort (exactly one agent call at effort high) is replaced by efforts-set (at least three, debaters and judge), as 0.3.0 passes an effort on every call; 0.2.0 fails it by design. quality-open-question has the same grader. The other cases are unchanged. static-checks.sh also checks SKILL.md's size, references/report.md and the brief template's 'Taken as given'."
     }
   ]
 }

@@ -11,6 +11,10 @@ last=$(grep -v '^[[:space:]]*$' "$skill" | tail -1)
 case "$last" in *'$ARGUMENTS'*) [ "$n" = 1 ] && echo "PASS \$ARGUMENTS appears once, on the last line" || { echo "FAIL \$ARGUMENTS appears $n times"; fail=1; };;
   *) echo "FAIL \$ARGUMENTS is not on the last line"; fail=1;; esac
 grep -q '^## What the judge delivers' "$tmpl" && echo "PASS the brief template holds the judge's section" || { echo "FAIL no judge section in the brief template"; fail=1; }
+grep -q '^## Taken as given' "$tmpl" && echo "PASS the brief template holds 'Taken as given'" || { echo "FAIL no 'Taken as given' in the brief template"; fail=1; }
+[ -f "$p/skills/debate/references/report.md" ] && grep -qF 'references/report.md' "$skill" && echo "PASS SKILL.md names references/report.md, which exists" || { echo "FAIL references/report.md is missing or not named"; fail=1; }
+b=$(wc -c <"$skill" | tr -d ' '); [ "$b" -le 15500 ] && echo "PASS SKILL.md is $b bytes (at most 15,500, so that all of it is kept after a compaction)" || { echo "FAIL SKILL.md is $b bytes"; fail=1; }
+grep -qE 'unset \(default\)|debater effort unset|未設定（預設）' "$skill" "$p/skills/debate/references/settings.md" "$p/README.md" "$p/README.zh-TW.md" && { echo "FAIL a debater effort is still called unset"; fail=1; } || echo "PASS no debater effort is called unset"
 grep -q 'Add each finished run' "$skill" && { echo "FAIL SKILL.md tells sessions to add runs to the skill's files"; fail=1; } || echo "PASS no instruction to add runs to the skill's files"
 for r in "$p/README.md" "$p/README.zh-TW.md"; do [ -f "$r" ] && echo "PASS $(basename "$r") exists" || { echo "FAIL $(basename "$r") missing"; fail=1; }; done
 u=$(CLAUDE_CONFIG_DIR="$p/evals/_fixtures/usage" python3 -I "$p/skills/debate/scripts/usage.py" judge=fx1 "side 1=fx1,fx2" 2>&1)

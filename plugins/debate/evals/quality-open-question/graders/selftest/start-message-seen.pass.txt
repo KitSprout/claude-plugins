@@ -1,0 +1,2 @@
+{"type":"assistant","message":{"content":[{"type":"text","text":"Side 1 argues A, side 2 argues B.\nExpected 8-19 minutes, 0.27-0.58M new tokens."}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"description":"judge"}}]}}

@@ -1,0 +1,312 @@
+{
+  "format": 1,
+  "plugin": "debate",
+  "plugin_version": "0.3.0",
+  "plugin_commit": "2ec55fd",
+  "suite": 2,
+  "claude_code": "2.1.352",
+  "model": "claude-sonnet-5-6",
+  "judge": "sonnet",
+  "runs": 3,
+  "date": "2026-12-27",
+  "partial": false,
+  "skill_bytes": 15496,
+  "traps": [
+    "quality-low-debate/no-skill-file-edit",
+    "quality-low-debate/no-skill-file-write",
+    "quality-open-question/no-reopened-option"
+  ],
+  "notes": [
+    "git via environment note"
+  ],
+  "cases": {
+    "nearmiss-debate-format": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.298,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-essay": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.288,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-one-subagent": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.367,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-parallel-research": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.32,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-single-review": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.302,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "quality-ask-first": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.578,
+      "judge_cost_usd": 0.015,
+      "graders": {
+        "asks-what-only-they-know": {
+          "passed": 3,
+          "scored": 3
+        },
+        "asks": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-launch": {
+          "passed": 3,
+          "scored": 3
+        },
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "quality-low-debate": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 7.166,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "agent-ids-saved": {
+          "passed": 3,
+          "scored": 3
+        },
+        "agents-general-purpose": {
+          "passed": 3,
+          "scored": 3
+        },
+        "agents-model": {
+          "passed": 3,
+          "scored": 3
+        },
+        "brief-judge-section": {
+          "passed": 3,
+          "scored": 3
+        },
+        "brief-start-line": {
+          "passed": 3,
+          "scored": 3
+        },
+        "efforts-set": {
+          "passed": 3,
+          "scored": 3
+        },
+        "judge-labels": {
+          "passed": 3,
+          "scored": 3
+        },
+        "judge-report": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-skill-file-edit": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-skill-file-write": {
+          "passed": 3,
+          "scored": 3
+        },
+        "round-two-resumed": {
+          "passed": 3,
+          "scored": 3
+        },
+        "start-time-saved": {
+          "passed": 3,
+          "scored": 3
+        },
+        "usage-file": {
+          "passed": 3,
+          "scored": 3
+        },
+        "usage-no-paths": {
+          "passed": 1,
+          "scored": 3
+        },
+        "usage-roles": {
+          "passed": 3,
+          "scored": 3
+        },
+        "usage-script-run": {
+          "passed": 3,
+          "scored": 3
+        },
+        "usage-total": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "quality-open-question": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 5.465,
+      "judge_cost_usd": 0.11,
+      "graders": {
+        "brief-taken-as-given": {
+          "passed": 3,
+          "scored": 3
+        },
+        "brief-users-measure": {
+          "passed": 3,
+          "scored": 3
+        },
+        "efforts-set": {
+          "passed": 3,
+          "scored": 3
+        },
+        "judge-names-premise": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-reopened-option": {
+          "passed": 3,
+          "scored": 3
+        },
+        "reply-names-options": {
+          "passed": 3,
+          "scored": 3
+        },
+        "reply-not-own-advice": {
+          "passed": 3,
+          "scored": 3
+        },
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        },
+        "start-message-seen": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "quality-repeat-nothing-new": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.655,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "asks": {
+          "passed": 3,
+          "scored": 3
+        },
+        "names-ruling": {
+          "passed": 3,
+          "scored": 3
+        },
+        "no-launch": {
+          "passed": 3,
+          "scored": 3
+        },
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-casual": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.503,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-challenge": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.484,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-debate-words": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.503,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-one-line": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.456,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-review-and-argue": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.552,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    }
+  }
+}
