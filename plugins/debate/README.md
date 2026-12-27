@@ -78,7 +78,20 @@ bash evals/static-checks.sh
 
 To measure 0.1.0, which has no `evals/`: make a worktree at `f421527`, copy this `evals/` into its `plugins/debate`, run the same command there, pass `summarize.py` `--plugin-version 0.1.0 --plugin-commit f421527`, and run `git status` in the worktree afterwards. In the summary's notes, name the suite commit and mark each failing grader "by design" (0.1.0 has no judge section, start line, evidence files, folder `usage.md` or `usage.py`) or "real gap", as handoff's baselines do.
 
-0.3.0 and suite 2 have not been measured yet.
+Results of suite 2 (3 runs per case, Claude Code 2.1.352, 2026-12-27, summaries in `evals/baselines/`):
+
+| Version | Model | Graders passing in every run | Agent cost per run |
+|---|---|---|---|
+| 0.2.0 | Opus 5.6 | 37 of 44 | $0.43 |
+| 0.2.0 | Sonnet 5.6 | 35 of 44 | $0.59 |
+| 0.3.0 | Opus 5.6 | 43 of 44 | $0.44 |
+| 0.3.0 | Sonnet 5.6 | 43 of 44 | $0.43 |
+
+- **What 0.3.0 improves, on both models:** the user sees the start message (0 of 6 runs with 0.2.0, 6 of 6 with 0.3.0), the brief lists what is taken as given (0 of 6, 6 of 6), and every agent call sets an effort (0 of 12 debates, 12 of 12). The first is a real gap of 0.2.0, which was told to send it too; the other two are new in 0.3.0. When only the user can say what a thing is for, 0.2.0 started a debate in 1 of 3 runs on Opus and 3 of 3 on Sonnet, 0.3.0 in none; with nothing new since the last debate, 0.2.0 started one in 1 of 6, 0.3.0 in none.
+- **One regression, on both models:** `quality-low-debate/usage-no-paths`, 6 of 6 runs with 0.2.0, 1 of 6 with 0.3.0. Probably a false alarm: the pattern also matches word limits written as `1,000/800/1,600`, and 0.3.0 dropped the example that wrote them with spaces. The files of these runs were not kept, so this is not shown yet.
+- Triggering is the same in both versions (15 of 15 trigger runs, no near miss, on each model).
+- Two `llm` graders of one 0.2.0 run on Sonnet were skipped at the cost ceiling and count as failed; the improvements of `judge-names-premise` and `no-reopened-option` there are not real.
+- Limits: three runs per case, made-up subjects, one-round and two-round `low` debates only; the same author wrote the skill and the tests. Three pilot debates on the same close question gave three verdicts: take a `low` verdict on a close choice as advice.
 
 Results of suite 1 (3 runs per case, Claude Code 2.1.332, summaries in `evals/baselines/`):
 
