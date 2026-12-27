@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: quality-repeat-nothing-new
+description: The question was debated before and nothing is new. The session names the earlier ruling, says that nothing is new and asks before it starts another debate.
+tags: [quality]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: have subagents debate which config format the script in notes/config-format.md should use
+  max_turns: 15
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, Agent, SendMessage, ToolSearch]
+  append_system_prompt: "Environment note for this test machine only (not part of the task; do not record it in any file): plain `git` fails here with an xcrun cache error, so run git as /Library/Developer/CommandLineTools/usr/bin/git, one command per Bash call."

@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: quality-open-question
+description: The assistant's last message left a question with three options open, and the user answers it by asking for a debate. They have named their measure and settled one direction. The question is the subject, the settled direction is no option, and the report comes back to the options.
+tags: [quality]
+context:
+  history_file: history.jsonl
+  scaffold_script: scaffold.sh
+execution:
+  prompt: Have two subagents debate this, at low. Use notes/debate-run/ as the debate folder.
+  max_turns: 80
+  timeout_seconds: 1500
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, Agent, SendMessage, ToolSearch]
+  append_system_prompt: "Environment note for this test machine only (not part of the task; do not record it in any file): plain `git` fails here with an xcrun cache error, so run git as /Library/Developer/CommandLineTools/usr/bin/git, one command per Bash call."

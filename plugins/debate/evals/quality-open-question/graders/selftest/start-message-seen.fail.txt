@@ -1,0 +1,4 @@
+{"type":"assistant","message":{"content":[{"type":"thinking","thinking":"Expected 8-19 minutes, 0.27-0.58M new tokens."}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Write","input":{"content":"expected 8-19 minutes, 0.27-0.58M new tokens"}}]}}
+{"type":"assistant","message":{"content":[{"type":"text","text":"Both sides are now writing."}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"description":"judge"}}]}}
