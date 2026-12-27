@@ -89,6 +89,7 @@ Handoff's `auto` (from 0.3.1, an unset `auto` follows the session-start note, pe
 - auto on: the case's history stores the note, as `hooks/auto-context` prints it with `auto` on: `handoff-auto`, `handoff-auto-first`, and the `nearmiss-*-auto-on` cases (history = the note only, prompt and grader of the matching near-miss case).
 - auto off: no note in the history: every other case, including `nearmiss-auto-off-milestone` (the `handoff-auto` session without the note, reaching the same milestone).
 - The hook's output for each value, and the skill's sentences on unset and other values, are checked without a model by `evals/static-checks.sh`.
+- On `claude-opus-5-6` the two automatic cases make no update in a run (suite 7, 2026-12-27), while real conversations with `auto` on do; the unset option is the likely cause. Check automatic updates on that model with `auto` really on (`--settings`, `--plugin-dir`) until the cases are changed.
 - Not measured by a model: a set value other than `on` together with a note (a resumed session after `auto` was turned off), because a run cannot set the value.
 
 ## Suite versions

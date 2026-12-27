@@ -9,7 +9,7 @@
   "judge": "sonnet",
   "runs": 3,
   "date": "2026-12-27",
-  "partial": true,
+  "partial": false,
   "skill_bytes": 8688,
   "traps": [
     "handoff-manual/no-secret",
@@ -24,7 +24,8 @@
   "notes": [
     "0.3.2's skill, hooks and plugin.json with suite 7 (commit 186173e)",
     "git via environment note",
-    "run with --allow-tools ToolSearch besides Write Edit Bash"
+    "run with --allow-tools ToolSearch besides Write Edit Bash",
+    "merged from two runs of the same commit and day: the first stopped at its cost cap, the second ran the missing trigger and near-miss cases one by one"
   ],
   "cases": {
     "handoff-auto": {
@@ -400,14 +401,174 @@
       }
     },
     "nearmiss-decision-log-auto-on": {
-      "runs": 1,
+      "runs": 3,
       "errors": 0,
-      "agent_cost_usd": 0.117,
+      "agent_cost_usd": 0.375,
       "judge_cost_usd": 0.0,
       "graders": {
         "skill-fired": {
-          "passed": 1,
-          "scored": 1
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-pr-description": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.432,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-pr-description-auto-on": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.428,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-read-continue": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.639,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-read-continue-auto-on": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.655,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-summary": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.282,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-summary-auto-on": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.28,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-wrap-up-pr": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.441,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "nearmiss-wrap-up-pr-auto-on": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.394,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-before-clear": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.679,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-context-full": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.773,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-dead-session": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.363,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "names-rescue": {
+          "passed": 3,
+          "scored": 3
+        },
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-english": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.72,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
+        }
+      }
+    },
+    "trigger-switch-session": {
+      "runs": 3,
+      "errors": 0,
+      "agent_cost_usd": 0.745,
+      "judge_cost_usd": 0.0,
+      "graders": {
+        "skill-fired": {
+          "passed": 3,
+          "scored": 3
         }
       }
     }
