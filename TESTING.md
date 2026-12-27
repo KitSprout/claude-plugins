@@ -29,7 +29,7 @@ Every measurement fixes and records:
 |---|---|
 | Plugin version and commit | from `plugin.json` and `git rev-parse --short HEAD`; measure a clean tree |
 | Suite version | `suite` in the plugin's `evals/suite.json` |
-| Agent model | `claude-opus-5-5` and `claude-sonnet-5-5`, one measurement each |
+| Agent model | `claude-opus-5-6` and `claude-sonnet-5-6`, one measurement each (the 5.5 models until 2026-12-26; a summary names its model) |
 | Judge model | `sonnet`, for every run |
 | Claude Code version | recorded from the run |
 | Runs per case | 3 |
@@ -45,7 +45,7 @@ claude plugin eval . --runs 3 --ablation none --scaffold --trust-plugin \
 ```
 
 Per-plugin additions to `--allow-tools`: debate needs `SendMessage`; skill-optimizer needs `ToolSearch` (without the grant, a
-pilot run made no Agent call).
+pilot run made no Agent call); handoff is run with `ToolSearch` too from suite 7, whose `handoff-high` starts a subagent.
 
 The eval command runs from `plugins/<name>` and writes `plugins/<name>/evals/results/<timestamp>/aggregate-result.json`. `summarize.py`, `compare.py` and `check_graders.py` run from the repository root, so give `summarize.py` the result path relative to it.
 
